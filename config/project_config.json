@@ -1,0 +1,24 @@
+{
+    "project_name": "INDUSTRIAL ENERGY AI",
+    "project_title": "AI-Based Industrial Energy Optimization and Predictive Analytics System",
+    "version": "1.0.0",
+    "dataset": "Steel Industry Energy Consumption Dataset",
+    "dataset_year": 2018,
+    "records": 35040,
+    "sampling_interval": "15 minutes",
+    "forecast_horizon": "Next 15-minute interval",
+    "model_name": "Random Forest",
+    "target_column": "target_next_15min",
+    "feature_count": 21,
+    "historical_energy_kWh": 959636.7100000001,
+    "historical_recorded_co2": 403.81000000000006,
+    "aggregate_co2_per_kWh": 0.0004207946567613071,
+    "model_metrics": {
+        "model_name": "Random Forest",
+        "test_mae": 4.030566699870697,
+        "test_rmse": 8.292411092763663,
+        "test_r2": 0.9292875367186074,
+        "test_wape_percent": 16.384251036060853
+    },
+    "disclaimer": "Optimization scenarios are assumption-based estimates, not guaranteed operational savings."
+}

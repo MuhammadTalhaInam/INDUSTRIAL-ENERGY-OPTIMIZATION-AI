@@ -1,0 +1,49 @@
+{
+    "project_title": "AI-Based Industrial Energy Optimization and Predictive Analytics System",
+    "dataset": "Steel Industry Energy Consumption Dataset",
+    "dataset_year": 2018,
+    "records": 35040,
+    "sampling_interval": "15 minutes",
+    "forecast_horizon": "Next 15-minute interval",
+    "selected_model": "Random Forest",
+    "features": [
+        "energy_lag_0",
+        "energy_lag_1",
+        "energy_lag_2",
+        "energy_lag_4",
+        "energy_lag_96",
+        "rolling_mean_1hour",
+        "rolling_mean_24hour",
+        "rolling_std_1hour",
+        "Lagging_Current_Reactive.Power_kVarh_previous",
+        "Leading_Current_Reactive_Power_kVarh_previous",
+        "Lagging_Current_Power_Factor_previous",
+        "Leading_Current_Power_Factor_previous",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "minute_of_day",
+        "hour_sin",
+        "hour_cos",
+        "day_sin",
+        "day_cos"
+    ],
+    "target": "target_next_15min",
+    "test_metrics": {
+        "model_name": "Random Forest",
+        "test_mae": 4.030566699870697,
+        "test_rmse": 8.292411092763663,
+        "test_r2": 0.9292875367186074,
+        "test_wape_percent": 16.384251036060853
+    },
+    "historical_recorded_energy_kWh": 959636.7100000001,
+    "historical_recorded_co2_sum": 403.81000000000006,
+    "aggregate_co2_per_kWh": 0.0004207946567613071,
+    "scenario_reductions_percent": [
+        2,
+        5,
+        10
+    ],
+    "scenario_values_are_estimates": true
+}

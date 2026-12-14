@@ -1,0 +1,16 @@
+{
+    "status": "VERIFIED",
+    "model_name": "Random Forest",
+    "feature_count": 21,
+    "prediction_horizon": "Next 15-minute interval",
+    "prediction_match": true,
+    "feature_schema_match": true,
+    "stored_metrics_match": true,
+    "max_prediction_difference": 4.263256414560601e-14,
+    "test_metrics": {
+        "MAE_kWh": 4.030566699870697,
+        "RMSE_kWh": 8.292411092763663,
+        "R2": 0.9292875367186074,
+        "WAPE_percent": 16.384251036060853
+    }
+}
