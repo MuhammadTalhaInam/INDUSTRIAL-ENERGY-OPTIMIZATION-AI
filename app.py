@@ -1907,12 +1907,18 @@ elif page == "Carbon Intelligence":
         )
 
     with right:
+        # Dependency-free OLS trendline using pandas calculations.
+        # This avoids Plotly Express importing statsmodels.
+        carbon_sample = data.sample(
+            min(2500, len(data)),
+            random_state=42
+        )
+
         fig = px.scatter(
-            data.sample(min(2500, len(data)), random_state=42),
+            carbon_sample,
             x="Usage_kWh",
             y="CO2(tCO2)",
             opacity=.55,
-            trendline="ols",
             color_discrete_sequence=["#29D3E2"],
             labels={
                 "Usage_kWh": "Interval energy (kWh)",
@@ -1920,6 +1926,32 @@ elif page == "Carbon Intelligence":
             },
             title="Energy vs recorded CO₂"
         )
+
+        sample_x = carbon_sample["Usage_kWh"].astype(float)
+        sample_y = carbon_sample["CO2(tCO2)"].astype(float)
+
+        variance_x = float(sample_x.var())
+
+        if len(carbon_sample) >= 2 and variance_x > 0:
+            slope = float(sample_x.cov(sample_y) / variance_x)
+            intercept = float(sample_y.mean() - slope * sample_x.mean())
+
+            x_min = float(sample_x.min())
+            x_max = float(sample_x.max())
+
+            fig.add_scatter(
+                x=[x_min, x_max],
+                y=[
+                    slope * x_min + intercept,
+                    slope * x_max + intercept
+                ],
+                mode="lines",
+                name="OLS trendline",
+                line={
+                    "color": "#F59E0B",
+                    "width": 2
+                }
+            )
 
         st.plotly_chart(
             style_figure(fig, 350, False),
