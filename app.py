@@ -1,9 +1,13 @@
+
 import sys
+import json
 from pathlib import Path
 
-import streamlit as st
+import numpy as np
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 
@@ -13,113 +17,322 @@ if str(ROOT) not in sys.path:
 from services.forecasting_engine import IndustrialForecastingEngine
 
 st.set_page_config(
-    page_title="Industrial Energy AI",
+    page_title="Industrial Energy Intelligence",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-st.markdown("""
+# ============================================================
+# PREMIUM DARK DESIGN SYSTEM
+# ============================================================
+
+st.markdown(r"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+    --bg: #070B14;
+    --panel: #0D1726;
+    --panel2: #112238;
+    --border: rgba(130,165,205,.16);
+    --text: #EDF4FF;
+    --muted: #91A4BB;
+    --cyan: #29D3E2;
+    --blue: #5685FF;
+    --purple: #9B7BFF;
+    --green: #38D9A9;
+    --amber: #FFBD66;
+}
 
 html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
 }
 
 .stApp {
     background:
-        radial-gradient(circle at 85% 5%, #102b45 0%, transparent 30%),
-        #080e19;
-    color: #e7eef8;
+      radial-gradient(ellipse at 78% 0%, rgba(25,91,133,.19), transparent 35%),
+      radial-gradient(ellipse at 5% 45%, rgba(62,54,130,.10), transparent 30%),
+      var(--bg);
+    color: var(--text);
 }
 
-section[data-testid="stSidebar"] {
-    background: #0c1625;
-    border-right: 1px solid #1d3045;
+/* Hide Streamlit top toolbar/header */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    visibility: hidden !important;
+}
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+#MainMenu,
+.stDeployButton,
+[data-testid="stStatusWidget"] {
+    display: none !important;
 }
 
 .block-container {
-    padding-top: 2rem;
+    max-width: 1680px;
+    padding-top: 1.2rem;
     padding-bottom: 3rem;
-    max-width: 1500px;
 }
 
-.hero {
-    padding: 25px 28px;
-    border: 1px solid #24435b;
-    border-radius: 18px;
-    background: linear-gradient(120deg, #10243a, #111d32 65%, #142c40);
-    margin-bottom: 24px;
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg,#0B1524,#09111E);
+    border-right: 1px solid var(--border);
 }
-
-.hero h1 {
-    font-size: 2.1rem;
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.3rem;
+}
+.sidebar-brand {
+    padding: 10px 8px 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+.brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #F3F7FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+}
+.brand-icon {
+    width: 35px;
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    color: #06131D;
+    background: linear-gradient(135deg,#38E0D0,#4D8BFF);
+    font-size: 19px;
+}
+.brand-sub {
+    margin: 8px 0 0 45px;
+    color: #8095AD;
+    font-size: .65rem;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+.sidebar-label {
+    color: #7188A3;
+    font-size: .66rem;
+    letter-spacing: 1.6px;
     font-weight: 800;
-    margin: 0;
-    color: #f1f7ff;
+    margin: 16px 0 9px 4px;
 }
-
-.hero p {
-    color: #a8bdd1;
-    margin: 8px 0 0;
+section[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+    display: none;
 }
-
-.metric-card {
-    background: linear-gradient(145deg, #14243a, #101b2b);
-    border: 1px solid #263c55;
-    border-radius: 15px;
-    padding: 18px 20px;
-    min-height: 115px;
+section[data-testid="stSidebar"] [data-testid="stRadio"] > div {
+    gap: 5px;
 }
-
-.metric-label {
-    color: #9bb1c8;
-    font-size: 0.83rem;
+section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(76,133,190,.10);
+    border-color: rgba(95,157,220,.18);
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background: linear-gradient(100deg,rgba(29,190,207,.16),rgba(72,112,235,.15));
+    border: 1px solid rgba(54,203,220,.28);
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] label p {
+    color: #C7D5E7;
+    font-size: .85rem;
     font-weight: 600;
 }
-
-.metric-value {
-    color: #f1f7ff;
-    font-size: 1.75rem;
-    font-weight: 800;
-    margin-top: 8px;
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p {
+    color: #F4FBFF;
+}
+.status-panel {
+    margin-top: 12px;
+    padding: 13px;
+    border-radius: 12px;
+    background: rgba(20,184,132,.09);
+    border: 1px solid rgba(56,217,169,.20);
+}
+.status-text {
+    color: #8CE9C9;
+    font-size: .77rem;
+    font-weight: 700;
 }
 
-.metric-note {
-    color: #42d6ce;
-    font-size: 0.78rem;
+/* Hero */
+.hero-shell {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(73,151,190,.25);
+    background:
+      radial-gradient(circle at 90% 15%,rgba(35,191,204,.17),transparent 28%),
+      linear-gradient(115deg,#10243B,#101C30 56%,#122C40);
+    margin-bottom: 23px;
+}
+.eyebrow {
+    color: var(--cyan);
+    font-size: .68rem;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+.hero-title {
+    color: #F4F8FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: clamp(1.7rem,3vw,2.35rem);
+    font-weight: 700;
+    margin: 0;
+}
+.hero-copy {
+    color: #A9BED3;
+    margin-top: 8px;
+    font-size: .92rem;
+}
+.hero-tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    color: #9DEAF0;
+    background: rgba(32,190,202,.10);
+    border: 1px solid rgba(32,190,202,.20);
+    font-size: .67rem;
+    font-weight: 700;
+    letter-spacing: .8px;
+}
+
+/* Sections and cards */
+.section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #EAF2FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 22px 0 12px;
+}
+.section-head:before {
+    content: "";
+    width: 4px;
+    height: 19px;
+    border-radius: 4px;
+    background: linear-gradient(180deg,var(--cyan),var(--blue));
+}
+.section-note {
+    color: #8297AF;
+    font-size: .77rem;
+    margin: -5px 0 13px 14px;
+}
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 137px;
+    padding: 17px 16px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: linear-gradient(145deg,#13253B,#0C1828);
+}
+.kpi-top {
+    display: flex;
+    justify-content: space-between;
+    color: #A3B6CA;
+    font-size: .73rem;
+    font-weight: 600;
+}
+.kpi-icon {
+    color: var(--accent);
+    font-size: 1.05rem;
+}
+.kpi-value {
+    color: #F2F7FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: clamp(1.3rem,2vw,1.7rem);
+    font-weight: 700;
+    margin-top: 13px;
+}
+.kpi-foot {
+    color: #8198B1;
+    font-size: .70rem;
     margin-top: 4px;
 }
-
-.section-heading {
-    color: #e9f2ff;
-    font-weight: 700;
-    font-size: 1.15rem;
-    margin: 20px 0 12px;
-}
-
-div[data-testid="stMetric"] {
-    background: #122238;
-    border: 1px solid #263e57;
-    padding: 15px;
+.insight-card {
+    height: 100%;
+    background: linear-gradient(145deg,#112539,#0C1828);
+    border: 1px solid var(--border);
     border-radius: 14px;
+    padding: 16px;
 }
-
+.insight-label {
+    color: #8FA5BC;
+    font-size: .69rem;
+    font-weight: 700;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+.insight-value {
+    color: #F1F7FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 8px;
+}
+.insight-copy {
+    color: #91A6BD;
+    font-size: .75rem;
+    margin-top: 5px;
+    line-height: 1.45;
+}
+div[data-testid="stMetric"] {
+    background: #102037;
+    border: 1px solid var(--border);
+    padding: 13px 15px;
+    border-radius: 13px;
+}
+div[data-testid="stMetricLabel"] {
+    color: #A1B4C9;
+}
+div[data-testid="stMetricValue"] {
+    color: #F2F7FF;
+    font-family: 'Space Grotesk',sans-serif;
+}
 .stButton button {
-    border-radius: 9px;
-    border: 1px solid #267f9d;
-    background: linear-gradient(90deg, #087e9b, #2563eb);
+    border: 1px solid rgba(48,205,218,.35);
+    border-radius: 10px;
+    background: linear-gradient(100deg,#087E91,#315DD5);
     color: white;
     font-weight: 700;
+    min-height: 42px;
 }
-
-footer {
-    visibility: hidden;
+.stButton button:hover {
+    border-color: #54E2E8;
+    color: white;
+}
+.footer-note {
+    color: #71869D;
+    font-size: .72rem;
+    text-align: center;
+    padding: 18px 0 5px;
+}
+hr {
+    border-color: var(--border);
 }
 </style>
 """, unsafe_allow_html=True)
 
+
+# ============================================================
+# LOAD DATA AND MODEL
+# ============================================================
 
 @st.cache_resource
 def load_engine():
@@ -130,167 +343,1764 @@ def load_engine():
 
 @st.cache_data
 def load_data():
-    data = pd.read_csv(
-        ROOT / "data" / "historical_energy_data.csv"
-    )
+    frame = pd.read_csv(ROOT / "data" / "historical_energy_data.csv")
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], errors="raise")
+    return frame.sort_values("timestamp").reset_index(drop=True)
 
-    data["timestamp"] = pd.to_datetime(data["timestamp"])
 
-    return data.sort_values("timestamp").reset_index(drop=True)
+@st.cache_data
+def load_metadata():
+    with open(ROOT / "config" / "model_metadata.json", "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 try:
     engine = load_engine()
     data = load_data()
-
+    metadata = load_metadata()
 except Exception as exc:
     st.error(f"Application initialization failed: {exc}")
     st.stop()
 
 
-st.sidebar.markdown("## ⚡ INDUSTRIAL ENERGY AI")
-st.sidebar.caption("PLANT INTELLIGENCE PLATFORM")
-st.sidebar.divider()
+REQUIRED = [
+    "timestamp",
+    "Usage_kWh",
+    "CO2(tCO2)",
+    "Load_Type",
+    "Lagging_Current_Reactive.Power_kVarh",
+    "Leading_Current_Reactive_Power_kVarh",
+    "Lagging_Current_Power_Factor",
+    "Leading_Current_Power_Factor"
+]
 
-page = st.sidebar.radio(
-    "NAVIGATION",
-    [
-        "Executive Overview",
-        "Energy Forecasting",
-        "Anomaly Intelligence",
-        "Peak Demand",
-        "Power Quality",
-        "Carbon Intelligence",
-        "What-If Simulator"
-    ]
+missing = [col for col in REQUIRED if col not in data.columns]
+
+if missing:
+    st.error(f"Dataset is missing columns: {missing}")
+    st.stop()
+
+data["hour"] = data["timestamp"].dt.hour
+data["month"] = data["timestamp"].dt.month
+data["day_name"] = data["timestamp"].dt.day_name()
+data["interval_power_kw"] = data["Usage_kWh"] * 4
+
+
+# ============================================================
+# REUSABLE HELPERS
+# ============================================================
+
+def section(title, note=None):
+    st.markdown(
+        f'<div class="section-head">{title}</div>',
+        unsafe_allow_html=True
+    )
+    if note:
+        st.markdown(
+            f'<div class="section-note">{note}</div>',
+            unsafe_allow_html=True
+        )
+
+
+def metric_card(label, value, foot, icon, accent):
+    st.markdown(
+        f"""
+        <div class="kpi-card" style="--accent:{accent};">
+          <div class="kpi-top">
+            <span>{label}</span>
+            <span class="kpi-icon">{icon}</span>
+          </div>
+          <div class="kpi-value">{value}</div>
+          <div class="kpi-foot">{foot}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+def insight_card(label, value, copy):
+    st.markdown(
+        f"""
+        <div class="insight-card">
+          <div class="insight-label">{label}</div>
+          <div class="insight-value">{value}</div>
+          <div class="insight-copy">{copy}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+def style_figure(fig, height=330, show_legend=True):
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#A9BBD0",
+            size=11
+        ),
+        margin=dict(l=12, r=12, t=38, b=12),
+        height=height,
+        showlegend=show_legend,
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1
+        )
+    )
+    fig.update_xaxes(
+        showgrid=False,
+        zeroline=False,
+        linecolor="rgba(130,165,205,.13)"
+    )
+    fig.update_yaxes(
+        gridcolor="rgba(130,165,205,.10)",
+        zeroline=False
+    )
+    return fig
+
+
+# ============================================================
+# SIDEBAR
+# ============================================================
+
+st.sidebar.markdown("""
+<div class="sidebar-brand">
+  <div class="brand-mark">
+    <span class="brand-icon">⚡</span>
+    INDUSTRIAL ENERGY AI
+  </div>
+  <div class="brand-sub">PLANT INTELLIGENCE PLATFORM</div>
+</div>
+""", unsafe_allow_html=True)
+
+st.sidebar.markdown(
+    '<div class="sidebar-label">WORKSPACE</div>',
+    unsafe_allow_html=True
 )
 
-st.sidebar.divider()
-st.sidebar.caption("MODEL STATUS")
-st.sidebar.success("Random Forest • Loaded")
-st.sidebar.caption("Forecast horizon: 15 minutes")
-st.sidebar.caption("Historical dataset: 2018")
+pages = [
+    "Executive Overview",
+    "Energy Forecasting",
+    "Anomaly Intelligence",
+    "Peak Demand",
+    "Power Quality",
+    "Carbon Intelligence",
+    "What-If Simulator"
+]
 
+page = st.sidebar.radio(
+    "Navigation",
+    pages,
+    label_visibility="collapsed",
+    key="main_navigation"
+)
+
+st.sidebar.markdown(
+    '<div class="sidebar-label">SYSTEM STATUS</div>',
+    unsafe_allow_html=True
+)
+
+st.sidebar.markdown(
+    f"""
+    <div class="status-panel">
+      <div class="status-text">● {engine.model_name} MODEL LOADED</div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.sidebar.caption("Forecast horizon · 15 minutes")
+st.sidebar.caption("Historical dataset · 2018")
+st.sidebar.caption(f"Records · {len(data):,}")
+st.sidebar.divider()
+st.sidebar.caption("INDUSTRIAL ENERGY INTELLIGENCE")
+st.sidebar.caption("Decision-support analytics · v1.1")
+
+
+# ============================================================
+# APPLICATION HERO
+# ============================================================
 
 st.markdown("""
-<div class="hero">
-    <h1>Industrial Energy Intelligence</h1>
-    <p>AI-powered forecasting, operational analytics and energy optimization.</p>
+<div class="hero-shell">
+  <div class="eyebrow">INDUSTRIAL ANALYTICS / OPERATIONS INTELLIGENCE</div>
+  <h1 class="hero-title">Industrial Energy Intelligence</h1>
+  <div class="hero-copy">
+    A unified view of energy behaviour, demand patterns,
+    predictive insights and optimization opportunities.
+  </div>
+  <div class="hero-tag">
+    ● HISTORICAL DATA MODE &nbsp; | &nbsp; AI-POWERED ANALYTICS
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
 
+# ============================================================
+# EXECUTIVE OVERVIEW
+# ============================================================
+
 if page == "Executive Overview":
 
-    st.subheader("Executive Overview")
+    section(
+        "Executive Command Centre",
+        "A plant-level snapshot of the available historical energy dataset."
+    )
 
-    total_energy = data["Usage_kWh"].sum()
-    avg_energy = data["Usage_kWh"].mean()
-    peak_energy = data["Usage_kWh"].max()
+    total_energy = float(data["Usage_kWh"].sum())
+    avg_interval = float(data["Usage_kWh"].mean())
+    peak_interval = float(data["Usage_kWh"].max())
+    peak_kw = peak_interval * 4
+    p95 = float(data["Usage_kWh"].quantile(0.95))
+    records = len(data)
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4, c5 = st.columns(5, gap="medium")
 
-    c1.metric("Recorded Energy", f"{total_energy:,.1f} kWh")
-    c2.metric("Average Interval", f"{avg_energy:.2f} kWh")
-    c3.metric("Peak Interval", f"{peak_energy:.2f} kWh")
-    c4.metric("Historical Records", f"{len(data):,}")
+    with c1:
+        metric_card(
+            "RECORDED ENERGY",
+            f"{total_energy:,.0f} kWh",
+            "Dataset sum",
+            "ϟ",
+            "#29D3E2"
+        )
 
-    st.markdown('<div class="section-heading">Monthly Energy Profile</div>',
-                unsafe_allow_html=True)
+    with c2:
+        metric_card(
+            "AVERAGE INTERVAL",
+            f"{avg_interval:.2f} kWh",
+            "Per 15-minute interval",
+            "◷",
+            "#5685FF"
+        )
+
+    with c3:
+        metric_card(
+            "PEAK INTERVAL",
+            f"{peak_interval:.2f} kWh",
+            "Highest recorded interval",
+            "▲",
+            "#FFBD66"
+        )
+
+    with c4:
+        metric_card(
+            "PEAK EQUIVALENT",
+            f"{peak_kw:.1f} kW",
+            "Interval energy × 4",
+            "⚡",
+            "#9B7BFF"
+        )
+
+    with c5:
+        metric_card(
+            "DATA POINTS",
+            f"{records:,}",
+            "Historical observations",
+            "▦",
+            "#38D9A9"
+        )
+
+    st.write("")
+
+    section(
+        "Energy Performance",
+        "Explore the historical profile by month and operating pattern."
+    )
+
+    month_names = ["All months"] + [
+        pd.Timestamp(2000, m, 1).strftime("%B")
+        for m in range(1, 13)
+    ]
+
+    selected_month = st.selectbox(
+        "Time period",
+        month_names,
+        key="overview_month_filter"
+    )
+
+    view = data.copy()
+
+    if selected_month != "All months":
+        month_number = month_names.index(selected_month)
+        view = view[view["month"] == month_number]
 
     monthly = (
-        data.assign(month=data["timestamp"].dt.month)
-        .groupby("month", as_index=False)["Usage_kWh"]
+        data.assign(month_name=data["timestamp"].dt.strftime("%b"))
+        .groupby(["month", "month_name"], as_index=False)
+        .agg(
+            energy_kwh=("Usage_kWh", "sum"),
+            average_interval=("Usage_kWh", "mean")
+        )
+        .sort_values("month")
+    )
+
+    hourly = (
+        view.groupby("hour", as_index=False)
+        .agg(
+            avg_energy=("Usage_kWh", "mean"),
+            peak_energy=("Usage_kWh", "max")
+        )
+    )
+
+    weekday_order = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+    weekday = (
+        view.groupby("day_name", as_index=False)["Usage_kWh"]
+        .mean()
+        .rename(columns={"Usage_kWh": "average_energy"})
+    )
+
+    weekday["day_name"] = pd.Categorical(
+        weekday["day_name"],
+        categories=weekday_order,
+        ordered=True
+    )
+
+    weekday = weekday.sort_values("day_name")
+
+    load_mix = (
+        view.groupby("Load_Type", as_index=False)["Usage_kWh"]
         .sum()
+        .sort_values("Usage_kWh", ascending=False)
     )
 
-    fig = px.bar(
-        monthly,
-        x="month",
-        y="Usage_kWh",
-        labels={
-            "month": "Month",
-            "Usage_kWh": "Energy (kWh)"
-        },
-        template="plotly_dark"
+    left, right = st.columns([1.55, 1], gap="large")
+
+    with left:
+        fig = px.area(
+            monthly,
+            x="month_name",
+            y="energy_kwh",
+            markers=True,
+            labels={
+                "month_name": "Month",
+                "energy_kwh": "Recorded energy (kWh)"
+            },
+            color_discrete_sequence=["#36C9D8"]
+        )
+
+        fig.update_traces(
+            line=dict(width=3, color="#36C9D8"),
+            fillcolor="rgba(54,201,216,.13)",
+            marker=dict(size=7, color="#8AEAF0")
+        )
+
+        fig.update_layout(title="Monthly Energy Trend")
+
+        st.plotly_chart(
+            style_figure(fig, 345, False),
+            width="stretch"
+        )
+
+    with right:
+        fig = px.pie(
+            load_mix,
+            names="Load_Type",
+            values="Usage_kWh",
+            hole=.68,
+            color_discrete_sequence=[
+                "#5685FF", "#29D3E2", "#9B7BFF"
+            ]
+        )
+
+        fig.update_traces(
+            textposition="outside",
+            textinfo="percent",
+            marker=dict(
+                line=dict(color="#0B1422", width=3)
+            )
+        )
+
+        fig.update_layout(title="Energy by Load Category")
+
+        st.plotly_chart(
+            style_figure(fig, 345, True),
+            width="stretch"
+        )
+
+    left, right = st.columns(2, gap="large")
+
+    with left:
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatter(
+            x=hourly["hour"],
+            y=hourly["avg_energy"],
+            mode="lines+markers",
+            name="Average interval",
+            line=dict(color="#5685FF", width=3),
+            marker=dict(size=6)
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=hourly["hour"],
+            y=hourly["peak_energy"],
+            mode="lines",
+            name="Peak interval",
+            line=dict(color="#FFBD66", width=2, dash="dot")
+        ))
+
+        fig.update_layout(
+            title="Intraday Energy Profile",
+            xaxis_title="Hour of day",
+            yaxis_title="Energy (kWh)"
+        )
+
+        fig.update_xaxes(dtick=2)
+
+        st.plotly_chart(
+            style_figure(fig, 320, True),
+            width="stretch"
+        )
+
+    with right:
+        fig = px.bar(
+            weekday,
+            x="day_name",
+            y="average_energy",
+            labels={
+                "day_name": "Day",
+                "average_energy": "Average interval energy (kWh)"
+            },
+            color="average_energy",
+            color_continuous_scale=[
+                "#1A4966", "#29D3E2", "#8B83FF"
+            ]
+        )
+
+        fig.update_layout(
+            title="Average Energy by Day of Week",
+            coloraxis_showscale=False
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 320, False),
+            width="stretch"
+        )
+
+    # Operational signals
+    section(
+        "Operational Signals",
+        "Descriptive indicators derived from historical observations."
     )
 
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=10, r=10, t=20, b=10)
+    high_count = int((data["Usage_kWh"] >= p95).sum())
+    high_share = high_count / records * 100
+
+    avg_lag_pf = float(
+        data["Lagging_Current_Power_Factor"].mean()
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    avg_lead_pf = float(
+        data["Leading_Current_Power_Factor"].mean()
+    )
+
+    avg_co2 = float(data["CO2(tCO2)"].mean())
+
+    a, b, c, d = st.columns(4, gap="medium")
+
+    with a:
+        insight_card(
+            "95th percentile threshold",
+            f"{p95:.2f} kWh",
+            f"{high_count:,} intervals ({high_share:.2f}%) are at or above this historical threshold."
+        )
+
+    with b:
+        insight_card(
+            "Average lagging power factor",
+            f"{avg_lag_pf:.2f}",
+            "Dataset average; low-load behaviour can influence this measure."
+        )
+
+    with c:
+        insight_card(
+            "Average leading power factor",
+            f"{avg_lead_pf:.2f}",
+            "Dataset average across recorded intervals."
+        )
+
+    with d:
+        insight_card(
+            "Average recorded CO₂",
+            f"{avg_co2:.5f}",
+            "Source dataset unit per interval; interpretation depends on source semantics."
+        )
+
+    # Model evaluation
+    section(
+        "Model Performance",
+        "Held-out chronological test-set results from the validated forecasting experiment."
+    )
+
+    metrics = metadata.get("test_metrics", {})
+
+    m1, m2, m3, m4 = st.columns(4)
+
+    m1.metric(
+        "Selected model",
+        metadata.get("selected_model", engine.model_name)
+    )
+
+    m2.metric(
+        "Test MAE",
+        f"{float(metrics.get('test_mae', 0)):.3f} kWh"
+    )
+
+    m3.metric(
+        "Test RMSE",
+        f"{float(metrics.get('test_rmse', 0)):.3f} kWh"
+    )
+
+    m4.metric(
+        "Test R²",
+        f"{float(metrics.get('test_r2', 0)):.4f}"
+    )
+
+    st.caption(
+        "Model performance describes the reserved historical test period. "
+        "It does not establish live plant performance or guarantee future accuracy."
+    )
+
+    with st.expander("View historical data sample"):
+        st.dataframe(
+            view.head(100),
+            width="stretch",
+            hide_index=True
+        )
 
     st.info(
-        "Historical dataset covers 2018. Recorded energy totals "
-        "should be interpreted according to the source dataset's "
-        "measurement semantics."
+        "Dataset scope: 2018 historical observations sampled every 15 minutes. "
+        "Recorded energy totals and CO₂ values should be interpreted using "
+        "the source dataset's measurement semantics. "
+        "This dashboard is not connected to live plant sensors."
     )
 
+
+# ============================================================
+# ENERGY FORECASTING
+# ============================================================
 
 elif page == "Energy Forecasting":
 
-    st.subheader("Next 15-Minute Energy Forecast")
+    import plotly.graph_objects as go
+    from io import BytesIO
 
-    st.write(
-        "Generate a forecast using the latest available historical "
-        "measurements and the verified Random Forest model."
+    section(
+        "Energy Forecasting Intelligence",
+        "Historical energy patterns, validated machine learning forecasts, "
+        "and downloadable technical reports."
     )
 
-    if st.button("Generate Next-Interval Forecast", use_container_width=True):
+    st.write(
+        f"Model: **{engine.model_name}**  |  "
+        "Forecast horizon: **15 minutes**  |  "
+        f"Historical input: **{len(data):,} records**"
+    )
 
+    # --------------------------------------------------------
+    # Historical data preparation
+    # --------------------------------------------------------
+
+    history = data.copy()
+
+    time_column = next(
+        (
+            col for col in history.columns
+            if str(col).strip().lower() in
+            ["date", "datetime", "timestamp", "time"]
+        ),
+        None
+    )
+
+    if time_column is not None:
+        history["_forecast_time"] = pd.to_datetime(
+            history[time_column],
+            errors="coerce"
+        )
+    elif isinstance(history.index, pd.DatetimeIndex):
+        history["_forecast_time"] = history.index
+    else:
+        history["_forecast_time"] = pd.to_datetime(
+            history.index,
+            errors="coerce"
+        )
+
+    history["_forecast_usage"] = pd.to_numeric(
+        history["Usage_kWh"],
+        errors="coerce"
+    )
+
+    history = history.dropna(
+        subset=["_forecast_time", "_forecast_usage"]
+    ).sort_values("_forecast_time")
+
+    recent = history.tail(96).copy()
+
+    # --------------------------------------------------------
+    # Forecast generation
+    # --------------------------------------------------------
+
+    if st.button(
+        "Generate Next-Interval Forecast",
+        width="stretch",
+        key="phase1917_generate_forecast"
+    ):
         try:
-            result = engine.predict_next(data)
+            forecast_result = engine.predict_next(data)
+
+            st.session_state["latest_forecast"] = {
+                "timestamp": forecast_result[
+                    "forecast_timestamp"
+                ].isoformat(),
+                "prediction": float(
+                    forecast_result["predicted_usage_kwh"]
+                ),
+                "features": forecast_result[
+                    "features"
+                ].to_dict()
+            }
 
             st.success("Forecast generated successfully.")
-
-            a, b = st.columns(2)
-
-            a.metric(
-                "Predicted Energy",
-                f"{result['predicted_usage_kwh']:.2f} kWh"
-            )
-
-            b.metric(
-                "Forecast Timestamp",
-                result["forecast_timestamp"].strftime(
-                    "%Y-%m-%d %H:%M"
-                )
-            )
-
-            st.caption(
-                "This is a model prediction based on the latest "
-                "available historical observations, not a live sensor feed."
-            )
-
-            with st.expander("Inspect model input features"):
-                st.dataframe(
-                    result["features"].T.rename(
-                        columns={result["features"].index[0]: "Value"}
-                    ),
-                    use_container_width=True
-                )
 
         except Exception as exc:
             st.error(f"Forecast generation failed: {exc}")
 
+    # --------------------------------------------------------
+    # Historical trend and forecast visualization
+    # --------------------------------------------------------
 
-else:
+    forecast_state = st.session_state.get("latest_forecast")
 
-    st.subheader(page)
+    fig = go.Figure()
 
-    st.info(
-        "This module is scheduled for integration in the next "
-        "development phases. Its underlying analytical results "
-        "will be connected to the Streamlit interface."
+    fig.add_trace(
+        go.Scatter(
+            x=recent["_forecast_time"],
+            y=recent["_forecast_usage"],
+            mode="lines",
+            name="Historical energy",
+            line=dict(width=2),
+            fill="tozeroy",
+            fillcolor="rgba(34, 211, 238, 0.08)"
+        )
+    )
+
+    if forecast_state:
+        forecast_time = pd.Timestamp(
+            forecast_state["timestamp"]
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=[forecast_time],
+                y=[forecast_state["prediction"]],
+                mode="markers",
+                name="15-minute forecast",
+                marker=dict(
+                    size=14,
+                    symbol="diamond",
+                    line=dict(width=2)
+                )
+            )
+        )
+
+    fig.update_layout(
+        title="Recent Energy Consumption & Next-Interval Forecast",
+        xaxis_title="Timestamp",
+        yaxis_title="Energy Consumption (kWh)",
+        template="plotly_dark",
+        height=430,
+        hovermode="x unified",
+        legend=dict(orientation="h", y=1.12),
+        margin=dict(l=20, r=20, t=75, b=20)
+    )
+
+    st.plotly_chart(fig, width="stretch")
+
+    # --------------------------------------------------------
+    # Forecast results and professional reports
+    # --------------------------------------------------------
+
+    if forecast_state:
+
+        result = forecast_state
+
+        st.subheader("Forecast Result")
+
+        a, b, c = st.columns(3)
+
+        a.metric(
+            "Predicted Energy",
+            f"{result['prediction']:.2f} kWh"
+        )
+
+        b.metric(
+            "Forecast Timestamp",
+            pd.Timestamp(result["timestamp"]).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+        )
+
+        c.metric(
+            "Forecast Horizon",
+            "15 minutes"
+        )
+
+        st.info(
+            "This estimate uses the latest available historical "
+            "observations. It is not a live sensor forecast."
+        )
+
+        with st.expander("Inspect Model Input Features"):
+            st.json(result["features"])
+
+        # ----------------------------------------------------
+        # Report data
+        # ----------------------------------------------------
+
+        summary = {
+            "Forecast Timestamp": result["timestamp"],
+            "Predicted Energy (kWh)": result["prediction"],
+            "Forecast Horizon": "15 minutes",
+            "Model": engine.model_name,
+            "Historical Records": len(data),
+            "Data End Timestamp": str(
+                history["_forecast_time"].max()
+            )
+        }
+
+        summary_df = pd.DataFrame([summary])
+
+        features_df = pd.DataFrame({
+            "Feature": list(result["features"].keys()),
+            "Value": list(result["features"].values())
+        })
+
+        recent_export = recent[
+            ["_forecast_time", "_forecast_usage"]
+        ].rename(columns={
+            "_forecast_time": "Timestamp",
+            "_forecast_usage": "Usage_kWh"
+        })
+
+        # ----------------------------------------------------
+        # CSV export
+        # ----------------------------------------------------
+
+        csv_bytes = summary_df.to_csv(
+            index=False
+        ).encode("utf-8")
+
+        # ----------------------------------------------------
+        # Excel export
+        # ----------------------------------------------------
+
+        excel_buffer = BytesIO()
+
+        with pd.ExcelWriter(
+            excel_buffer,
+            engine="openpyxl"
+        ) as writer:
+
+            summary_df.to_excel(
+                writer,
+                sheet_name="Forecast Summary",
+                index=False
+            )
+
+            features_df.to_excel(
+                writer,
+                sheet_name="Model Features",
+                index=False
+            )
+
+            recent_export.to_excel(
+                writer,
+                sheet_name="Recent History",
+                index=False
+            )
+
+            for sheet in writer.sheets.values():
+                sheet.freeze_panes = "A2"
+                sheet.auto_filter.ref = sheet.dimensions
+
+                for column_cells in sheet.columns:
+                    max_length = max(
+                        len(str(cell.value or ""))
+                        for cell in column_cells
+                    )
+
+                    sheet.column_dimensions[
+                        column_cells[0].column_letter
+                    ].width = min(max_length + 3, 38)
+
+        excel_bytes = excel_buffer.getvalue()
+
+        # ----------------------------------------------------
+        # PDF export
+        # ----------------------------------------------------
+
+        from reportlab.lib import colors
+        from reportlab.lib.enums import TA_CENTER
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import (
+            SimpleDocTemplate,
+            Paragraph,
+            Spacer,
+            Table,
+            TableStyle
+        )
+
+        pdf_buffer = BytesIO()
+
+        pdf = SimpleDocTemplate(
+            pdf_buffer,
+            pagesize=A4,
+            rightMargin=18 * mm,
+            leftMargin=18 * mm,
+            topMargin=17 * mm,
+            bottomMargin=17 * mm
+        )
+
+        styles = getSampleStyleSheet()
+
+        styles.add(
+            ParagraphStyle(
+                name="ReportTitleCustom",
+                parent=styles["Title"],
+                fontSize=20,
+                leading=25,
+                textColor=colors.HexColor("#0F766E"),
+                alignment=TA_CENTER,
+                spaceAfter=12
+            )
+        )
+
+        story = []
+
+        story.append(
+            Paragraph(
+                "INDUSTRIAL ENERGY INTELLIGENCE",
+                styles["ReportTitleCustom"]
+            )
+        )
+
+        story.append(
+            Paragraph(
+                "Forecasting & Predictive Analytics Report",
+                styles["Heading2"]
+            )
+        )
+
+        story.append(Spacer(1, 8))
+
+        story.append(
+            Paragraph(
+                "Forecast Summary",
+                styles["Heading2"]
+            )
+        )
+
+        summary_table_data = [
+            ["Metric", "Value"]
+        ] + [
+            [str(k), str(v)]
+            for k, v in summary.items()
+        ]
+
+        summary_table = Table(
+            summary_table_data,
+            colWidths=[65 * mm, 95 * mm],
+            repeatRows=1
+        )
+
+        summary_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0),
+                 colors.HexColor("#123047")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+                 [colors.white, colors.HexColor("#F1F5F9")]),
+                ("PADDING", (0, 0), (-1, -1), 7),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
+            ])
+        )
+
+        story.append(summary_table)
+        story.append(Spacer(1, 14))
+
+        metrics = metadata.get("test_metrics", {})
+
+        story.append(
+            Paragraph(
+                "Validated Model Evaluation",
+                styles["Heading2"]
+            )
+        )
+
+        evaluation_data = [
+            ["Metric", "Test Result"],
+            ["MAE", f"{float(metrics.get('test_mae', 0)):.4f} kWh"],
+            ["RMSE", f"{float(metrics.get('test_rmse', 0)):.4f}"],
+            ["R²", f"{float(metrics.get('test_r2', 0)):.4f}"],
+            ["WAPE", f"{float(metrics.get('test_wape_percent', 0)):.2f}%"]
+        ]
+
+        evaluation_table = Table(
+            evaluation_data,
+            colWidths=[65 * mm, 95 * mm]
+        )
+
+        evaluation_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0),
+                 colors.HexColor("#123047")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+                 [colors.white, colors.HexColor("#F1F5F9")]),
+                ("PADDING", (0, 0), (-1, -1), 7)
+            ])
+        )
+
+        story.append(evaluation_table)
+        story.append(Spacer(1, 14))
+
+        story.append(
+            Paragraph(
+                "Model Input Features",
+                styles["Heading2"]
+            )
+        )
+
+        feature_rows = [["Feature", "Value"]]
+
+        for _, row in features_df.iterrows():
+            feature_rows.append([
+                str(row["Feature"]),
+                str(row["Value"])
+            ])
+
+        feature_table = Table(
+            feature_rows,
+            colWidths=[85 * mm, 75 * mm],
+            repeatRows=1
+        )
+
+        feature_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0),
+                 colors.HexColor("#123047")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD5E1")),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("PADDING", (0, 0), (-1, -1), 5)
+            ])
+        )
+
+        story.append(feature_table)
+        story.append(Spacer(1, 14))
+
+        story.append(
+            Paragraph(
+                "Important Interpretation",
+                styles["Heading2"]
+            )
+        )
+
+        story.append(
+            Paragraph(
+                "The forecast is generated from the latest available "
+                "historical observations and represents a 15-minute "
+                "next-interval estimate. It is not a live sensor reading. "
+                "Model evaluation metrics represent the chronological "
+                "holdout test results and are not a guarantee of future "
+                "forecast accuracy.",
+                styles["BodyText"]
+            )
+        )
+
+        pdf.build(story)
+        pdf_bytes = pdf_buffer.getvalue()
+
+        # ----------------------------------------------------
+        # Download controls
+        # ----------------------------------------------------
+
+        st.subheader("Professional Report Exports")
+
+        x, y, z = st.columns(3)
+
+        x.download_button(
+            "Download Forecast CSV",
+            data=csv_bytes,
+            file_name="industrial_energy_forecast.csv",
+            mime="text/csv",
+            width="stretch",
+            key="phase1917_csv"
+        )
+
+        y.download_button(
+            "Download Excel Report",
+            data=excel_bytes,
+            file_name="industrial_energy_forecast_report.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            width="stretch",
+            key="phase1917_excel"
+        )
+
+        z.download_button(
+            "Download PDF Report",
+            data=pdf_bytes,
+            file_name="industrial_energy_forecast_report.pdf",
+            mime="application/pdf",
+            width="stretch",
+            key="phase1917_pdf"
+        )
+
+    else:
+        st.info(
+            "Generate a forecast to unlock the prediction summary "
+            "and professional report downloads."
+        )
+
+    # --------------------------------------------------------
+    # Existing validated model metrics
+    # --------------------------------------------------------
+
+    metrics = metadata.get("test_metrics", {})
+
+    section(
+        "Validated Model Evaluation",
+        "Chronological holdout test results; the test set was not "
+        "used for model selection."
+    )
+
+    a, b, c, d = st.columns(4)
+
+    a.metric(
+        "MAE",
+        f"{float(metrics.get('test_mae', 0)):.3f} kWh"
+    )
+
+    b.metric(
+        "RMSE",
+        f"{float(metrics.get('test_rmse', 0)):.3f} kWh"
+    )
+
+    c.metric(
+        "R²",
+        f"{float(metrics.get('test_r2', 0)):.4f}"
+    )
+
+    d.metric(
+        "WAPE",
+        f"{float(metrics.get('test_wape_percent', 0)):.2f}%"
     )
 
 
-st.divider()
+# ============================================================
+# REMAINING MODULES — NEXT DEVELOPMENT PHASE
+# ============================================================
 
-st.caption(
-    "INDUSTRIAL ENERGY AI  |  Decision-support analytics  |  "
-    "Predictions and scenario outputs are estimates, not guarantees."
-)
+
+elif page == "Anomaly Intelligence":
+
+    section(
+        "Anomaly Intelligence",
+        "Historical screening of unusual energy and electrical operating patterns."
+    )
+
+    from sklearn.ensemble import IsolationForest
+
+    anomaly_features = [
+        "Usage_kWh",
+        "Lagging_Current_Reactive.Power_kVarh",
+        "Leading_Current_Reactive_Power_kVarh",
+        "Lagging_Current_Power_Factor",
+        "Leading_Current_Power_Factor",
+        "CO2(tCO2)"
+    ]
+
+    @st.cache_data(show_spinner="Screening historical operating intervals...")
+    def calculate_anomalies(frame):
+        values = frame[anomaly_features].astype(float).copy()
+
+        detector = IsolationForest(
+            n_estimators=250,
+            contamination=0.01,
+            random_state=42,
+            n_jobs=-1
+        )
+
+        detector.fit(values)
+
+        result = frame[
+            ["timestamp"] + anomaly_features
+        ].copy()
+
+        result["anomaly_score"] = detector.decision_function(values)
+        result["is_anomaly"] = detector.predict(values) == -1
+
+        return result
+
+    try:
+        anomalies = calculate_anomalies(data)
+        flagged = anomalies[anomalies["is_anomaly"]].copy()
+        normal = anomalies[~anomalies["is_anomaly"]]
+
+        a, b, c, d = st.columns(4)
+
+        a.metric("Intervals screened", f"{len(anomalies):,}")
+        b.metric("Flagged candidates", f"{len(flagged):,}")
+        c.metric(
+            "Flag rate",
+            f"{len(flagged) / len(anomalies) * 100:.2f}%"
+        )
+        d.metric(
+            "Mean flagged energy",
+            f"{flagged['Usage_kWh'].mean():.2f} kWh"
+            if len(flagged) else "N/A"
+        )
+
+        section(
+            "Normal vs flagged behaviour",
+            "Differences are descriptive; an anomaly flag is not proof of a fault."
+        )
+
+        comparison = pd.DataFrame({
+            "Group": ["Normal", "Flagged"],
+            "Average energy (kWh)": [
+                normal["Usage_kWh"].mean(),
+                flagged["Usage_kWh"].mean()
+            ],
+            "Average lagging reactive (kVArh)": [
+                normal["Lagging_Current_Reactive.Power_kVarh"].mean(),
+                flagged["Lagging_Current_Reactive.Power_kVarh"].mean()
+            ],
+            "Average lagging PF": [
+                normal["Lagging_Current_Power_Factor"].mean(),
+                flagged["Lagging_Current_Power_Factor"].mean()
+            ]
+        })
+
+        st.dataframe(
+            comparison.round(3),
+            width="stretch",
+            hide_index=True
+        )
+
+        left, right = st.columns(2)
+
+        with left:
+            fig = px.histogram(
+                anomalies,
+                x="Usage_kWh",
+                color="is_anomaly",
+                nbins=55,
+                barmode="overlay",
+                opacity=0.72,
+                color_discrete_map={
+                    False: "#5685FF",
+                    True: "#FFBD66"
+                },
+                labels={
+                    "Usage_kWh": "Interval energy (kWh)",
+                    "is_anomaly": "Flagged"
+                },
+                title="Energy distribution: normal vs flagged"
+            )
+            st.plotly_chart(
+                style_figure(fig, 340),
+                width="stretch"
+            )
+
+        with right:
+            monthly_flags = (
+                anomalies.assign(
+                    month=anomalies["timestamp"].dt.strftime("%b"),
+                    month_number=anomalies["timestamp"].dt.month
+                )
+                .groupby(["month_number", "month"], as_index=False)
+                .agg(
+                    flagged=("is_anomaly", "sum"),
+                    total=("is_anomaly", "size")
+                )
+                .sort_values("month_number")
+            )
+
+            monthly_flags["flag_rate_pct"] = (
+                monthly_flags["flagged"] /
+                monthly_flags["total"] * 100
+            )
+
+            fig = px.bar(
+                monthly_flags,
+                x="month",
+                y="flag_rate_pct",
+                title="Monthly flagged interval rate",
+                labels={
+                    "month": "Month",
+                    "flag_rate_pct": "Flagged intervals (%)"
+                },
+                color_discrete_sequence=["#9B7BFF"]
+            )
+
+            st.plotly_chart(
+                style_figure(fig, 340, False),
+                width="stretch"
+            )
+
+        section("Flagged interval register")
+
+        flagged["timestamp"] = flagged["timestamp"].astype(str)
+
+        st.dataframe(
+            flagged.sort_values("anomaly_score").head(100),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.download_button(
+            "Download flagged intervals CSV",
+            flagged.to_csv(index=False).encode("utf-8"),
+            file_name="industrial_energy_anomaly_candidates.csv",
+            mime="text/csv",
+            width="stretch"
+        )
+
+        st.warning(
+            "This application screening model uses a 1% contamination "
+            "assumption and is fitted on the historical dataset. "
+            "Flags are inspection candidates, not confirmed equipment faults."
+        )
+
+    except Exception as exc:
+        st.error(f"Anomaly analysis failed: {exc}")
+
+elif page == "Peak Demand":
+
+    section(
+        "Peak Demand Intelligence",
+        "Identify high-demand intervals and understand when demand concentrates."
+    )
+
+    threshold = float(data["Usage_kWh"].quantile(0.95))
+    peak_data = data.copy()
+    peak_data["is_high_demand"] = (
+        peak_data["Usage_kWh"] >= threshold
+    )
+
+    high = peak_data[peak_data["is_high_demand"]]
+    avg = float(data["Usage_kWh"].mean())
+    maximum = float(data["Usage_kWh"].max())
+
+    a, b, c, d = st.columns(4)
+
+    a.metric("Average interval energy", f"{avg:.2f} kWh")
+    b.metric("Maximum interval energy", f"{maximum:.2f} kWh")
+    c.metric("95th percentile threshold", f"{threshold:.2f} kWh")
+    d.metric("High-demand intervals", f"{len(high):,}")
+
+    st.caption(
+        "Equivalent average power is calculated by multiplying "
+        "15-minute interval energy by four."
+    )
+
+    left, right = st.columns(2)
+
+    with left:
+        hourly = (
+            data.assign(hour=data["timestamp"].dt.hour)
+            .groupby("hour", as_index=False)
+            .agg(
+                average_energy=("Usage_kWh", "mean"),
+                maximum_energy=("Usage_kWh", "max")
+            )
+        )
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatter(
+            x=hourly["hour"],
+            y=hourly["average_energy"],
+            mode="lines+markers",
+            name="Average",
+            line=dict(color="#29D3E2", width=3)
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=hourly["hour"],
+            y=hourly["maximum_energy"],
+            mode="lines",
+            name="Maximum",
+            line=dict(color="#FFBD66", dash="dot", width=2)
+        ))
+
+        fig.update_layout(
+            title="Hourly demand profile",
+            xaxis_title="Hour of day",
+            yaxis_title="Interval energy (kWh)"
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350),
+            width="stretch"
+        )
+
+    with right:
+        monthly = (
+            peak_data.assign(
+                month=peak_data["timestamp"].dt.strftime("%b"),
+                month_num=peak_data["timestamp"].dt.month
+            )
+            .groupby(["month_num", "month"], as_index=False)
+            .agg(
+                average_energy=("Usage_kWh", "mean"),
+                high_demand_count=("is_high_demand", "sum")
+            )
+            .sort_values("month_num")
+        )
+
+        fig = px.bar(
+            monthly,
+            x="month",
+            y="high_demand_count",
+            title="High-demand intervals by month",
+            labels={
+                "month": "Month",
+                "high_demand_count": "High-demand intervals"
+            },
+            color_discrete_sequence=["#5685FF"]
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350, False),
+            width="stretch"
+        )
+
+    section("Highest recorded demand intervals")
+
+    top = peak_data.nlargest(25, "Usage_kWh")[
+        ["timestamp", "Usage_kWh", "interval_power_kw", "Load_Type"]
+    ].copy()
+
+    top["timestamp"] = top["timestamp"].astype(str)
+
+    st.dataframe(
+        top,
+        width="stretch",
+        hide_index=True
+    )
+
+    st.download_button(
+        "Download high-demand intervals CSV",
+        high.to_csv(index=False).encode("utf-8"),
+        file_name="industrial_high_demand_intervals.csv",
+        mime="text/csv",
+        width="stretch"
+    )
+
+    st.info(
+        "The 95th percentile is a relative historical screening threshold. "
+        "No site tariff, contracted capacity or demand-charge data is "
+        "available, so financial savings are not calculated."
+    )
+
+elif page == "Power Quality":
+
+    section(
+        "Power Quality Intelligence",
+        "Review power-factor and reactive-energy behaviour across load conditions."
+    )
+
+    pf = data.copy()
+
+    lag_pf = "Lagging_Current_Power_Factor"
+    lead_pf = "Leading_Current_Power_Factor"
+    lag_reactive = "Lagging_Current_Reactive.Power_kVarh"
+    lead_reactive = "Leading_Current_Reactive_Power_kVarh"
+
+    avg_lag_pf = float(pf[lag_pf].mean())
+    avg_lead_pf = float(pf[lead_pf].mean())
+    avg_lag_reactive = float(pf[lag_reactive].mean())
+    avg_lead_reactive = float(pf[lead_reactive].mean())
+
+    a, b, c, d = st.columns(4)
+
+    a.metric("Average lagging PF", f"{avg_lag_pf:.2f}")
+    b.metric("Average leading PF", f"{avg_lead_pf:.2f}")
+    c.metric("Lagging reactive mean", f"{avg_lag_reactive:.2f} kVArh")
+    d.metric("Leading reactive mean", f"{avg_lead_reactive:.2f} kVArh")
+
+    left, right = st.columns(2)
+
+    with left:
+        fig = go.Figure()
+
+        fig.add_trace(go.Histogram(
+            x=pf[lag_pf],
+            name="Lagging PF",
+            opacity=.72,
+            marker_color="#29D3E2",
+            nbinsx=35
+        ))
+
+        fig.add_trace(go.Histogram(
+            x=pf[lead_pf],
+            name="Leading PF",
+            opacity=.58,
+            marker_color="#9B7BFF",
+            nbinsx=35
+        ))
+
+        fig.update_layout(
+            title="Power factor distributions",
+            xaxis_title="Power factor",
+            yaxis_title="Intervals",
+            barmode="overlay"
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350),
+            width="stretch"
+        )
+
+    with right:
+        fig = px.scatter(
+            pf.sample(min(2500, len(pf)), random_state=42),
+            x="Usage_kWh",
+            y=lag_reactive,
+            color=lag_pf,
+            color_continuous_scale="Viridis",
+            labels={
+                "Usage_kWh": "Interval energy (kWh)",
+                lag_reactive: "Lagging reactive energy (kVArh)",
+                lag_pf: "Lagging power factor"
+            },
+            title="Energy vs lagging reactive energy"
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350, False),
+            width="stretch"
+        )
+
+    section("Lagging power-factor distribution")
+
+    bins = [0, 60, 70, 80, 90, 100.000001]
+    labels = ["0–60", "60–70", "70–80", "80–90", "90–100"]
+
+    pf["PF band"] = pd.cut(
+        pf[lag_pf],
+        bins=bins,
+        labels=labels,
+        include_lowest=True,
+        right=False
+    )
+
+    bands = (
+        pf.groupby("PF band", observed=False)
+        .size()
+        .reset_index(name="intervals")
+    )
+
+    bands["percentage"] = (
+        bands["intervals"] / len(pf) * 100
+    )
+
+    fig = px.bar(
+        bands,
+        x="PF band",
+        y="percentage",
+        text="intervals",
+        title="Lagging power-factor bands",
+        labels={
+            "PF band": "Power factor band",
+            "percentage": "Share of intervals (%)"
+        },
+        color_discrete_sequence=["#5685FF"]
+    )
+
+    st.plotly_chart(
+        style_figure(fig, 310, False),
+        width="stretch"
+    )
+
+    st.dataframe(
+        bands.round(2),
+        width="stretch",
+        hide_index=True
+    )
+
+    st.warning(
+        "Power-factor interpretation depends on operating load, site standards "
+        "and electrical-system design. These descriptive bands are not "
+        "compliance limits and do not establish a compensation requirement."
+    )
+
+elif page == "Carbon Intelligence":
+
+    section(
+        "Carbon Intelligence",
+        "Explore recorded CO₂ values and their relationship with energy use."
+    )
+
+    total_co2 = float(data["CO2(tCO2)"].sum())
+    mean_co2 = float(data["CO2(tCO2)"].mean())
+    median_co2 = float(data["CO2(tCO2)"].median())
+    correlation = float(
+        data["Usage_kWh"].corr(data["CO2(tCO2)"])
+    )
+
+    a, b, c, d = st.columns(4)
+
+    a.metric("Recorded CO₂ sum", f"{total_co2:.3f}")
+    b.metric("Average interval CO₂", f"{mean_co2:.5f}")
+    c.metric("Median interval CO₂", f"{median_co2:.5f}")
+    d.metric("Energy–CO₂ correlation", f"{correlation:.4f}")
+
+    monthly = (
+        data.assign(
+            month=data["timestamp"].dt.strftime("%b"),
+            month_num=data["timestamp"].dt.month
+        )
+        .groupby(["month_num", "month"], as_index=False)
+        .agg(
+            co2_total=("CO2(tCO2)", "sum"),
+            energy_total=("Usage_kWh", "sum")
+        )
+        .sort_values("month_num")
+    )
+
+    left, right = st.columns(2)
+
+    with left:
+        fig = px.bar(
+            monthly,
+            x="month",
+            y="co2_total",
+            title="Monthly recorded CO₂",
+            labels={
+                "month": "Month",
+                "co2_total": "Recorded CO₂ sum"
+            },
+            color_discrete_sequence=["#38D9A9"]
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350, False),
+            width="stretch"
+        )
+
+    with right:
+        fig = px.scatter(
+            data.sample(min(2500, len(data)), random_state=42),
+            x="Usage_kWh",
+            y="CO2(tCO2)",
+            opacity=.55,
+            trendline="ols",
+            color_discrete_sequence=["#29D3E2"],
+            labels={
+                "Usage_kWh": "Interval energy (kWh)",
+                "CO2(tCO2)": "Recorded CO₂"
+            },
+            title="Energy vs recorded CO₂"
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 350, False),
+            width="stretch"
+        )
+
+    section("Monthly carbon and energy register")
+
+    st.dataframe(
+        monthly.rename(columns={
+            "month": "Month",
+            "co2_total": "Recorded CO₂ sum",
+            "energy_total": "Recorded energy (kWh)"
+        }).round(3),
+        width="stretch",
+        hide_index=True
+    )
+
+    st.info(
+        "The CO₂ values are taken directly from the source dataset. "
+        "They are not independently verified emissions measurements. "
+        "No live emissions factor or external grid-intensity feed is connected."
+    )
+
+elif page == "What-If Simulator":
+
+    section(
+        "Energy Optimization Simulator",
+        "Explore hypothetical energy-reduction assumptions against the historical baseline."
+    )
+
+    baseline_energy = float(data["Usage_kWh"].sum())
+    baseline_co2 = float(data["CO2(tCO2)"].sum())
+
+    co2_factor = (
+        baseline_co2 / baseline_energy
+        if baseline_energy > 0 else 0
+    )
+
+    reduction = st.slider(
+        "Assumed energy reduction (%)",
+        min_value=0.0,
+        max_value=20.0,
+        value=5.0,
+        step=0.5
+    )
+
+    fraction = reduction / 100.0
+
+    energy_reduction = baseline_energy * fraction
+    remaining_energy = baseline_energy - energy_reduction
+
+    estimated_co2_reduction = energy_reduction * co2_factor
+    remaining_co2 = baseline_co2 - estimated_co2_reduction
+
+    a, b, c, d = st.columns(4)
+
+    a.metric(
+        "Baseline recorded energy",
+        f"{baseline_energy:,.0f} kWh"
+    )
+
+    b.metric(
+        "Scenario energy reduction",
+        f"{energy_reduction:,.0f} kWh"
+    )
+
+    c.metric(
+        "Scenario remaining energy",
+        f"{remaining_energy:,.0f} kWh"
+    )
+
+    d.metric(
+        "Estimated CO₂ reduction",
+        f"{estimated_co2_reduction:.3f}"
+    )
+
+    section("Scenario comparison")
+
+    scenario_values = [0, 2, 5, 10, 15, 20]
+
+    scenario_table = pd.DataFrame({
+        "Assumed reduction (%)": scenario_values
+    })
+
+    scenario_table["Energy reduction (kWh)"] = (
+        baseline_energy *
+        scenario_table["Assumed reduction (%)"] / 100
+    )
+
+    scenario_table["Remaining energy (kWh)"] = (
+        baseline_energy -
+        scenario_table["Energy reduction (kWh)"]
+    )
+
+    scenario_table["Estimated CO₂ reduction"] = (
+        scenario_table["Energy reduction (kWh)"] * co2_factor
+    )
+
+    left, right = st.columns(2)
+
+    with left:
+        fig = px.bar(
+            scenario_table,
+            x="Assumed reduction (%)",
+            y="Energy reduction (kWh)",
+            title="Energy reduction by scenario",
+            color_discrete_sequence=["#29D3E2"]
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 340, False),
+            width="stretch"
+        )
+
+    with right:
+        fig = px.bar(
+            scenario_table,
+            x="Assumed reduction (%)",
+            y="Estimated CO₂ reduction",
+            title="Estimated CO₂ reduction by scenario",
+            color_discrete_sequence=["#38D9A9"]
+        )
+
+        st.plotly_chart(
+            style_figure(fig, 340, False),
+            width="stretch"
+        )
+
+    section("Load-category scenario breakdown")
+
+    load_table = (
+        data.groupby("Load_Type", as_index=False)
+        .agg(
+            baseline_energy_kwh=("Usage_kWh", "sum"),
+            interval_count=("Usage_kWh", "size")
+        )
+    )
+
+    load_table["energy_reduction_kwh"] = (
+        load_table["baseline_energy_kwh"] * fraction
+    )
+
+    load_table["remaining_energy_kwh"] = (
+        load_table["baseline_energy_kwh"] -
+        load_table["energy_reduction_kwh"]
+    )
+
+    load_table["estimated_co2_reduction"] = (
+        load_table["energy_reduction_kwh"] * co2_factor
+    )
+
+    st.dataframe(
+        load_table.round(3),
+        width="stretch",
+        hide_index=True
+    )
+
+    st.download_button(
+        "Download scenario results CSV",
+        scenario_table.to_csv(index=False).encode("utf-8"),
+        file_name="industrial_energy_what_if_scenarios.csv",
+        mime="text/csv",
+        width="stretch"
+    )
+
+    st.warning(
+        "This is an assumption-based what-if calculation, not a measured "
+        "or guaranteed saving. CO₂ reduction is estimated using the "
+        "historical aggregate dataset ratio. No tariff, production, "
+        "equipment or operational constraints are modelled."
+    )
+# ============================================================
+# FOOTER
+# ============================================================
+
+st.markdown("""
+<hr>
+<div class="footer-note">
+  INDUSTRIAL ENERGY AI &nbsp; • &nbsp; DECISION-SUPPORT ANALYTICS
+  <br>
+  Predictions and scenario outputs are estimates, not operational guarantees.
+</div>
+""", unsafe_allow_html=True)

@@ -6,3 +6,12 @@ __pycache__/
 .streamlit/secrets.toml
 *.log
 .DS_Store
+# Local phase backups — preserve locally, exclude from deployment
+app.py.phase*_backup
+# Local audit and inspection reports
+config/phase_19_*
+# Locally generated validation exports
+reports/
+
+# Include timestamped phase backup filenames
+app.py.phase*_backup*
