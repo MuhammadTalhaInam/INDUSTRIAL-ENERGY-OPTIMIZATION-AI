@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from services.forecasting_engine import IndustrialForecastingEngine
+from services.operational_workflow import OperationalWorkflow
 
 st.set_page_config(
     page_title="Industrial Energy Intelligence",
@@ -490,7 +491,8 @@ pages = [
     "Peak Demand",
     "Power Quality",
     "Carbon Intelligence",
-    "What-If Simulator"
+    "What-If Simulator",
+    "Operations Command Center"
 ]
 
 page = st.sidebar.radio(
@@ -967,7 +969,7 @@ elif page == "Energy Forecasting":
                 ),
                 "features": forecast_result[
                     "features"
-                ].to_dict()
+                ].iloc[0].to_dict()
             }
 
             st.success("Forecast generated successfully.")
@@ -1975,6 +1977,516 @@ elif page == "Carbon Intelligence":
         "They are not independently verified emissions measurements. "
         "No live emissions factor or external grid-intensity feed is connected."
     )
+
+
+elif page == "Operations Command Center":
+
+    section(
+        "Operations Command Center",
+        "Historical telemetry replay, operational screening, event management "
+        "and engineering recommendations."
+    )
+
+    st.warning(
+        "HISTORICAL DEMO MODE — This workspace replays the supplied 2018 "
+        "dataset. It is not connected to live plant sensors, PLCs, SCADA "
+        "or industrial control systems. Screening results are advisory, "
+        "not confirmed equipment faults."
+    )
+
+    # -------------------------------------------------------------------------
+    # SESSION INITIALIZATION
+    # -------------------------------------------------------------------------
+
+    try:
+        if "operations_workflow" not in st.session_state:
+
+            operational_storage = (
+                ROOT / "data" / "operational_events.json"
+            )
+
+            st.session_state["operations_workflow"] = OperationalWorkflow(
+                history=data[REQUIRED].copy(),
+                alert_storage_path=operational_storage,
+                pf_warning_threshold=85.0,
+                pf_critical_threshold=75.0,
+                window_size=96
+            )
+
+            st.session_state["operations_cursor"] = min(
+                100, len(data) - 1
+            )
+
+            st.session_state["operations_latest_result"] = None
+
+        workflow = st.session_state["operations_workflow"]
+
+    except Exception as exc:
+        st.error(f"Operations workflow initialization failed: {exc}")
+        st.stop()
+
+    # -------------------------------------------------------------------------
+    # REPLAY CONTROLS
+    # -------------------------------------------------------------------------
+
+    section(
+        "Historical Telemetry Replay",
+        "Select a historical observation and run the operational screening "
+        "workflow against its preceding 96 records."
+    )
+
+    current_cursor = int(
+        st.session_state.get("operations_cursor", 100)
+    )
+
+    control_left, control_middle, control_right = st.columns([2, 1, 2])
+
+    with control_left:
+        selected_cursor = st.number_input(
+            "Historical record cursor",
+            min_value=0,
+            max_value=len(data) - 1,
+            value=min(current_cursor, len(data) - 1),
+            step=1
+        )
+
+    with control_middle:
+        replay_step = st.number_input(
+            "Advance by records",
+            min_value=1,
+            max_value=96,
+            value=1,
+            step=1
+        )
+
+    with control_right:
+        loop_replay = st.checkbox(
+            "Loop replay at end of dataset",
+            value=False
+        )
+
+    selected_cursor = int(selected_cursor)
+    replay_step = int(replay_step)
+
+    action_left, action_right = st.columns(2)
+
+    with action_left:
+        run_selected = st.button(
+            "Run Screening at Selected Record",
+            width="stretch"
+        )
+
+    with action_right:
+        advance_and_run = st.button(
+            "Advance & Run Next Cycle",
+            width="stretch"
+        )
+
+    if run_selected:
+        try:
+            result = workflow.process_cursor(selected_cursor)
+
+            st.session_state["operations_cursor"] = selected_cursor
+            st.session_state["operations_latest_result"] = result
+
+            st.success("Historical screening cycle completed.")
+
+        except Exception as exc:
+            st.error(f"Screening cycle failed: {exc}")
+
+    if advance_and_run:
+        try:
+            next_cursor = workflow.advance(
+                selected_cursor,
+                step=replay_step,
+                loop=loop_replay
+            )
+
+            result = workflow.process_cursor(next_cursor)
+
+            st.session_state["operations_cursor"] = next_cursor
+            st.session_state["operations_latest_result"] = result
+
+            st.success("Replay advanced and screening cycle completed.")
+
+        except Exception as exc:
+            st.error(f"Replay advancement failed: {exc}")
+
+    latest = st.session_state.get("operations_latest_result")
+
+    # -------------------------------------------------------------------------
+    # LATEST OBSERVATION
+    # -------------------------------------------------------------------------
+
+    if latest is not None:
+
+        snapshot = latest["snapshot"]
+        screening = latest["screening"]
+
+        section("Current Operational Observation")
+
+        st.caption(
+            f"Source: {snapshot['source_mode']} | "
+            f"Observation: {snapshot['timestamp']} | "
+            f"Cursor: {snapshot['cursor']} | "
+            f"Interval: {snapshot['measurement_interval']}"
+        )
+
+        k1, k2, k3, k4 = st.columns(4)
+
+        k1.metric(
+            "Energy Consumption",
+            f"{snapshot['energy_kwh']:.2f} kWh"
+        )
+
+        k2.metric(
+            "Equivalent Average Power",
+            f"{snapshot['equivalent_average_power_kw']:.2f} kW"
+        )
+
+        k3.metric(
+            "Lagging Power Factor",
+            f"{snapshot['lagging_power_factor']:.2f}%"
+        )
+
+        k4.metric(
+            "Operational Screening",
+            screening["status"]
+        )
+
+        s1, s2, s3 = st.columns(3)
+
+        s1.metric("Screening Alerts", screening["alert_count"])
+        s2.metric("Critical Observations", screening["critical_count"])
+        s3.metric("Warnings", screening["warning_count"])
+
+        # Historical window chart
+        cursor = int(snapshot["cursor"])
+        start = max(0, cursor - 95)
+
+        replay_chart_data = data.iloc[start:cursor + 1].copy()
+
+        section("Historical Energy Behaviour")
+
+        if not replay_chart_data.empty:
+
+            fig = px.line(
+                replay_chart_data,
+                x="timestamp",
+                y="Usage_kWh",
+                title="Energy consumption — preceding replay window"
+            )
+
+            fig.update_traces(
+                line=dict(color="#29D3E2", width=2)
+            )
+
+            st.plotly_chart(
+                style_figure(fig, 340, False),
+                width="stretch"
+            )
+
+        # Screening alert details
+        section("Screening Findings")
+
+        if screening["alerts"]:
+
+            alert_frame = pd.DataFrame(screening["alerts"])
+
+            st.dataframe(
+                alert_frame,
+                width="stretch",
+                hide_index=True
+            )
+
+        else:
+            st.success(
+                "No threshold breach was identified in this observation. "
+                "This does not establish that the equipment is fault-free."
+            )
+
+        with st.expander("Screening configuration and limitations"):
+            st.json(screening["screening_configuration"])
+
+            for limitation in screening["limitations"]:
+                st.write("•", limitation)
+
+    else:
+        st.info(
+            "No replay cycle has been run in this session. "
+            "Select a record and click Run Screening to begin."
+        )
+
+    # -------------------------------------------------------------------------
+    # EVENT MANAGEMENT
+    # -------------------------------------------------------------------------
+
+    section(
+        "Alert & Event Management",
+        "Track operational observations through a controlled event lifecycle."
+    )
+
+    try:
+        event_summary = workflow.get_summary()
+
+        e1, e2, e3, e4 = st.columns(4)
+
+        e1.metric(
+            "Total Events",
+            event_summary["total_events"]
+        )
+
+        e2.metric(
+            "New Events",
+            event_summary["status_counts"]["NEW"]
+        )
+
+        e3.metric(
+            "Acknowledged",
+            event_summary["status_counts"]["ACKNOWLEDGED"]
+        )
+
+        e4.metric(
+            "Unresolved Critical",
+            event_summary["critical_unresolved"]
+        )
+
+        events = workflow.get_events(
+            status=None,
+            severity=None,
+            limit=200
+        )
+
+        if events:
+
+            event_display = []
+
+            for event in events:
+                event_display.append({
+                    "Event ID": event.get("event_id"),
+                    "Observed At": event.get("observed_at"),
+                    "Alert": event.get("title"),
+                    "Severity": event.get("severity"),
+                    "Status": event.get("status"),
+                    "Metric": event.get("metric"),
+                    "Source": event.get("source_mode")
+                })
+
+            st.dataframe(
+                pd.DataFrame(event_display),
+                width="stretch",
+                hide_index=True
+            )
+
+            event_ids = [
+                event["event_id"] for event in events
+            ]
+
+            selected_event_id = st.selectbox(
+                "Select an event for review",
+                options=event_ids,
+                format_func=lambda event_id: (
+                    next(
+                        (
+                            f"{event.get('title')} | "
+                            f"{event.get('severity')} | "
+                            f"{event.get('status')} | "
+                            f"{event_id[:8]}"
+                            for event in events
+                            if event["event_id"] == event_id
+                        ),
+                        event_id
+                    )
+                )
+            )
+
+            selected_event = next(
+                event for event in events
+                if event["event_id"] == selected_event_id
+            )
+
+            with st.expander("Selected event evidence and audit history"):
+                st.write("**Evidence:**", selected_event.get("evidence"))
+                st.write(
+                    "**Recommended response:**",
+                    selected_event.get("recommendation")
+                )
+                st.write("**Observed at:**", selected_event.get("observed_at"))
+                st.write("**Event history:**")
+                st.json(selected_event.get("history", []))
+
+            event_action_left, event_action_right = st.columns(2)
+
+            with event_action_left:
+
+                operator = st.text_input(
+                    "Operator / reviewer",
+                    value="MVP_OPERATOR"
+                )
+
+                acknowledgement_note = st.text_input(
+                    "Acknowledgement note",
+                    value="Reviewed in historical demo workspace."
+                )
+
+                if st.button(
+                    "Acknowledge Selected Event",
+                    width="stretch"
+                ):
+
+                    try:
+                        workflow.acknowledge_event(
+                            selected_event_id,
+                            actor=operator.strip() or "MVP_OPERATOR",
+                            note=acknowledgement_note
+                        )
+
+                        st.success("Event acknowledged.")
+                        st.rerun()
+
+                    except Exception as exc:
+                        st.error(f"Could not acknowledge event: {exc}")
+
+            with event_action_right:
+
+                resolution_note = st.text_area(
+                    "Resolution explanation",
+                    placeholder=(
+                        "Describe the review performed and why this "
+                        "event can be marked resolved."
+                    ),
+                    height=100
+                )
+
+                if st.button(
+                    "Resolve Selected Event",
+                    width="stretch"
+                ):
+
+                    try:
+                        if not resolution_note.strip():
+                            st.error(
+                                "A resolution explanation is required."
+                            )
+                        else:
+                            workflow.resolve_event(
+                                selected_event_id,
+                                actor=operator.strip() or "MVP_OPERATOR",
+                                resolution_note=resolution_note.strip()
+                            )
+
+                            st.success("Event resolved and audit history updated.")
+                            st.rerun()
+
+                    except Exception as exc:
+                        st.error(f"Could not resolve event: {exc}")
+
+        else:
+            st.info(
+                "No events have been generated yet. "
+                "Run a historical screening cycle to create events."
+            )
+
+    except Exception as exc:
+        st.error(f"Event management could not be loaded: {exc}")
+
+    # -------------------------------------------------------------------------
+    # ENGINEERING RECOMMENDATIONS
+    # -------------------------------------------------------------------------
+
+    section(
+        "Engineering Recommendation Engine",
+        "Evidence-linked advisory actions for qualified human review."
+    )
+
+    if latest is not None:
+
+        recommendations = latest.get("recommendations", [])
+
+        if recommendations:
+
+            for recommendation in recommendations:
+
+                priority = recommendation.get("priority", "INFO")
+                title = recommendation.get("title", "Engineering recommendation")
+
+                with st.expander(
+                    f"{priority} — {title}",
+                    expanded=True
+                ):
+
+                    st.write("**Recommendation status:**",
+                             recommendation.get("status"))
+
+                    st.write("**Trigger:**",
+                             recommendation.get("trigger"))
+
+                    st.write("**Evidence:**")
+                    st.json(recommendation.get("evidence", {}))
+
+                    st.write("**Recommended engineering actions:**")
+
+                    for action in recommendation.get(
+                        "recommended_actions", []
+                    ):
+                        st.write("•", action)
+
+                    st.write("**Verification steps:**")
+
+                    for step in recommendation.get(
+                        "verification_steps", []
+                    ):
+                        st.write("•", step)
+
+                    st.write(
+                        "**Expected operational benefit:**",
+                        recommendation.get("expected_operational_benefit")
+                    )
+
+                    st.caption(
+                        "Related event IDs: "
+                        + ", ".join(
+                            recommendation.get("related_event_ids", [])
+                        )
+                    )
+
+        else:
+            st.info(
+                "No engineering recommendations were generated "
+                "for the selected observation."
+            )
+
+    else:
+        st.info(
+            "Recommendations will appear after the first screening cycle."
+        )
+
+    # -------------------------------------------------------------------------
+    # DATA GOVERNANCE / LIMITATIONS
+    # -------------------------------------------------------------------------
+
+    section("Operational Data Governance")
+
+    st.markdown(
+        """
+        - **Data source:** Supplied historical industrial energy dataset.
+        - **Replay mode:** Historical demonstration, not live telemetry.
+        - **Alert classification:** Threshold-based operational screening.
+        - **Event persistence:** Local JSON event store.
+        - **Human review:** Required before acting on recommendations.
+        - **Equipment control:** Disabled.
+        - **Production integration:** PLC, SCADA, OPC-UA and MQTT connections
+          are not configured in this MVP.
+        """
+    )
+
+    st.caption(
+        "Local JSON persistence is suitable for this single-user MVP "
+        "demonstration. A production multi-user deployment requires a "
+        "transactional database, access control and deployment-grade "
+        "audit infrastructure."
+    )
+
 
 elif page == "What-If Simulator":
 
