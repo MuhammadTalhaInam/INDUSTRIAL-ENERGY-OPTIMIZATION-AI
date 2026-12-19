@@ -3316,7 +3316,55 @@ elif page == "Operations Command Center":
                 )
                 st.write("**Observed at:**", selected_event.get("observed_at"))
                 st.write("**Event history:**")
-                st.json(selected_event.get("history", []))
+
+                history_entries = selected_event.get("history") or []
+
+                if isinstance(history_entries, dict):
+                    history_entries = [history_entries]
+
+                if isinstance(history_entries, list) and history_entries:
+                    for history_index, history_item in enumerate(history_entries):
+
+                        if not isinstance(history_item, dict):
+                            continue
+
+                        history_action = str(
+                            history_item.get("action", "EVENT")
+                        ).replace("_", " ").title()
+
+                        history_actor = str(
+                            history_item.get("actor", "SYSTEM")
+                        )
+
+                        history_time = history_item.get("at", "Timestamp unavailable")
+                        history_note = str(
+                            history_item.get("note", "No additional details.")
+                        )
+
+                        try:
+                            parsed_time = datetime.fromisoformat(
+                                str(history_time).replace("Z", "+00:00")
+                            )
+                            formatted_time = parsed_time.strftime(
+                                "%d %b %Y, %I:%M:%S %p UTC"
+                            )
+                        except (ValueError, TypeError):
+                            formatted_time = str(history_time)
+
+                        with st.container(border=True):
+                            event_col, detail_col = st.columns([1, 4])
+
+                            with event_col:
+                                st.markdown(f"**{history_action}**")
+
+                            with detail_col:
+                                st.caption(
+                                    f"{formatted_time}  ·  {history_actor}"
+                                )
+                                st.write(history_note)
+
+                else:
+                    st.caption("No event history is available for this record.")
 
             event_action_left, event_action_right = st.columns(2)
 
