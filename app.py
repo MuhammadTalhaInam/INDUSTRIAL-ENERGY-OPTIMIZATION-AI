@@ -3653,3 +3653,275 @@ st.markdown("""
   Predictions and scenario outputs are estimates, not operational guarantees.
 </div>
 """, unsafe_allow_html=True)
+
+
+
+# BLACK_YELLOW_VISUAL_UPGRADE_V2
+st.markdown(r"""
+<style>
+
+/* ==========================================
+   BLACK × ELECTRIC YELLOW — KPI COMMAND CARDS
+   ========================================== */
+
+.kpi-card {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(145deg, #101008 0%, #070707 58%, #030303 100%) !important;
+    border: 1px solid rgba(255, 212, 0, 0.42) !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 0 0 1px rgba(255,212,0,.035),
+        0 8px 28px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.035) !important;
+    transition: transform .25s ease, border-color .25s ease,
+                box-shadow .25s ease !important;
+}
+
+.kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 75%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent,
+        rgba(255,212,0,.075),
+        transparent
+    );
+    animation: kpi-scan-v2 6s ease-in-out infinite;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px) !important;
+    border-color: rgba(255,212,0,.85) !important;
+    box-shadow:
+        0 0 22px rgba(255,212,0,.12),
+        0 14px 35px rgba(0,0,0,.65) !important;
+}
+
+.kpi-top {
+    color: #D9D1A5 !important;
+    position: relative;
+    z-index: 1;
+}
+
+.kpi-icon {
+    color: #FFD400 !important;
+    background: rgba(255,212,0,.09) !important;
+    border: 1px solid rgba(255,212,0,.25) !important;
+    box-shadow: 0 0 13px rgba(255,212,0,.09);
+}
+
+.kpi-value {
+    color: #FFD400 !important;
+    text-shadow: 0 0 12px rgba(255,212,0,.24);
+    position: relative;
+    z-index: 1;
+    animation: kpi-glow-v2 3.5s ease-in-out infinite;
+}
+
+.kpi-foot {
+    color: #A69D70 !important;
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================
+   INSIGHT CARDS AND SUPPORTING INFORMATION
+   ========================================== */
+
+.insight-card {
+    background: linear-gradient(145deg, #101008, #050505 75%) !important;
+    border: 1px solid rgba(255,212,0,.27) !important;
+    border-radius: 15px !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,.4),
+                inset 0 1px 0 rgba(255,255,255,.025) !important;
+    transition: all .25s ease !important;
+}
+
+.insight-card:hover {
+    border-color: rgba(255,212,0,.72) !important;
+    box-shadow: 0 0 20px rgba(255,212,0,.10) !important;
+    transform: translateY(-3px);
+}
+
+.insight-label {
+    color: #BFB47E !important;
+}
+
+.insight-value {
+    color: #FFD400 !important;
+    text-shadow: 0 0 10px rgba(255,212,0,.17);
+}
+
+.insight-copy,
+.section-note,
+.kpi-foot {
+    color: #A8A184 !important;
+}
+
+.section-head {
+    color: #FFF5C2 !important;
+}
+
+.section-head::before {
+    background: linear-gradient(180deg, #FFF080, #FFD400, #B87900) !important;
+    box-shadow: 0 0 12px rgba(255,212,0,.45);
+}
+
+/* Native Streamlit metric cards */
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #101008, #050505) !important;
+    border: 1px solid rgba(255,212,0,.35) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,.4) !important;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #C9BD83 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #FFD400 !important;
+    text-shadow: 0 0 10px rgba(255,212,0,.18);
+}
+
+/* ==========================================
+   PLOTLY — PREMIUM BLACK CHART PANELS
+   ========================================== */
+
+[data-testid="stPlotlyChart"] {
+    background: linear-gradient(145deg, #0A0A07, #030303) !important;
+    border: 1px solid rgba(255,212,0,.24) !important;
+    border-radius: 16px !important;
+    padding: 8px 8px 3px !important;
+    box-shadow:
+        0 8px 28px rgba(0,0,0,.48),
+        inset 0 1px 0 rgba(255,255,255,.025) !important;
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+[data-testid="stPlotlyChart"]:hover {
+    border-color: rgba(255,212,0,.55) !important;
+    box-shadow: 0 0 20px rgba(255,212,0,.08),
+                0 10px 30px rgba(0,0,0,.55) !important;
+}
+
+/* Chart titles and axis labels */
+.js-plotly-plot .gtitle {
+    fill: #FFE778 !important;
+}
+
+.js-plotly-plot .xtick text,
+.js-plotly-plot .ytick text,
+.js-plotly-plot .legend text,
+.js-plotly-plot .annotation-text {
+    fill: #C9C09B !important;
+}
+
+.js-plotly-plot .gridlayer path {
+    stroke: rgba(255,212,0,.105) !important;
+}
+
+.js-plotly-plot .zerolinelayer path {
+    stroke: rgba(255,212,0,.28) !important;
+}
+
+/* Moving energy paths on line charts */
+.js-plotly-plot .scatterlayer .js-line {
+    stroke: #FFD400 !important;
+    stroke-dasharray: 11 6;
+    animation: chart-flow-v2 2.6s linear infinite;
+    filter: drop-shadow(0 0 3px rgba(255,212,0,.35));
+}
+
+/* Area chart fill */
+.js-plotly-plot .scatterlayer .js-fill {
+    fill: rgba(255,212,0,.10) !important;
+}
+
+/* Glowing chart markers */
+.js-plotly-plot .scatterlayer .point path {
+    fill: #FFD400 !important;
+    stroke: #FFF2A0 !important;
+    filter: drop-shadow(0 0 4px rgba(255,212,0,.55));
+}
+
+/* Amber bars */
+.js-plotly-plot .barlayer .point path {
+    fill: #D9A900 !important;
+    stroke: #FFD400 !important;
+    stroke-width: .6px;
+    filter: drop-shadow(0 0 3px rgba(255,212,0,.2));
+    animation: bar-glow-v2 4s ease-in-out infinite;
+}
+
+/* Pie chart segments */
+.js-plotly-plot .pielayer .slice:nth-child(odd) path {
+    fill: #FFD400 !important;
+    stroke: #080808 !important;
+}
+
+.js-plotly-plot .pielayer .slice:nth-child(even) path {
+    fill: #B87900 !important;
+    stroke: #080808 !important;
+}
+
+/* Hover tooltip */
+.js-plotly-plot .hoverlayer .hovertext path {
+    fill: #080808 !important;
+    stroke: #FFD400 !important;
+}
+
+.js-plotly-plot .hoverlayer .hovertext text {
+    fill: #FFF1A0 !important;
+}
+
+/* Supporting panels and expanders */
+[data-testid="stExpander"] {
+    background: #080806 !important;
+    border: 1px solid rgba(255,212,0,.22) !important;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: #AAA17B !important;
+}
+
+/* ==========================================
+   ANIMATION KEYFRAMES
+   ========================================== */
+
+@keyframes kpi-scan-v2 {
+    0%, 12% { left: -120%; }
+    55%, 100% { left: 150%; }
+}
+
+@keyframes kpi-glow-v2 {
+    0%, 100% { text-shadow: 0 0 7px rgba(255,212,0,.16); }
+    50% { text-shadow: 0 0 17px rgba(255,212,0,.42); }
+}
+
+@keyframes chart-flow-v2 {
+    to { stroke-dashoffset: -34; }
+}
+
+@keyframes bar-glow-v2 {
+    0%, 100% { opacity: .88; }
+    50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kpi-card::before,
+    .kpi-value,
+    .js-plotly-plot .scatterlayer .js-line,
+    .js-plotly-plot .barlayer .point path {
+        animation: none !important;
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
