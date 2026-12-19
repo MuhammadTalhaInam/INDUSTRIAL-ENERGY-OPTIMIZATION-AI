@@ -1,0 +1,15 @@
+{
+  "phase": "8.3A",
+  "engine": "Telemetry Source Adapter",
+  "version": "1.0.0",
+  "status": "PASS",
+  "dataset_records": 35040,
+  "single_record_read": true,
+  "batch_read": true,
+  "cursor_advance": true,
+  "disconnect_validation": true,
+  "invalid_input_validation": true,
+  "live_connectors_implemented": [],
+  "equipment_control_enabled": false,
+  "dataset_sha256_verified": true
+}

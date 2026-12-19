@@ -1,6 +1,7 @@
 
 import sys
 import json
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,7 @@ if str(ROOT) not in sys.path:
 
 from services.forecasting_engine import IndustrialForecastingEngine
 from services.operational_workflow import OperationalWorkflow
+from services.operations_gateway import QualityGatedOperationsRunner
 
 st.set_page_config(
     page_title="Industrial Energy Intelligence",
@@ -332,6 +334,378 @@ hr {
 
 
 # ============================================================
+# PREMIUM_UI_TRANSFORMATION_V1
+# Enterprise Industrial Intelligence Design Layer
+# ============================================================
+
+st.markdown(r"""
+<style>
+
+/* ---------- GLOBAL CANVAS ---------- */
+
+:root {
+    --premium-bg: #070D18;
+    --premium-panel: #101C2C;
+    --premium-panel-soft: #132238;
+    --premium-border: rgba(145, 180, 215, 0.13);
+    --premium-text: #F1F6FC;
+    --premium-muted: #91A5BC;
+    --premium-cyan: #35D6D0;
+    --premium-blue: #5B9CFF;
+    --premium-green: #42D6A0;
+}
+
+.stApp {
+    background:
+        radial-gradient(
+            ellipse at 85% 0%,
+            rgba(34, 150, 180, 0.13),
+            transparent 36%
+        ),
+        radial-gradient(
+            ellipse at 0% 55%,
+            rgba(73, 88, 180, 0.10),
+            transparent 32%
+        ),
+        var(--premium-bg) !important;
+    color: var(--premium-text);
+}
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+}
+
+[data-testid="stAppViewContainer"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1600px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    padding-left: clamp(1.2rem, 3vw, 3rem);
+    padding-right: clamp(1.2rem, 3vw, 3rem);
+}
+
+/* ---------- SIDEBAR ---------- */
+
+section[data-testid="stSidebar"] {
+    background:
+        linear-gradient(
+            180deg,
+            #0C192A 0%,
+            #091321 55%,
+            #08111E 100%
+        ) !important;
+    border-right: 1px solid rgba(105, 160, 205, 0.17);
+}
+
+section[data-testid="stSidebar"] > div {
+    padding: 1.5rem 1rem 1.5rem;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    border-radius: 11px !important;
+    padding: 0.62rem 0.75rem !important;
+    margin: 3px 0;
+    transition: all 180ms ease;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(57, 143, 180, 0.13) !important;
+    border-color: rgba(65, 198, 211, 0.20) !important;
+    transform: translateX(2px);
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background:
+        linear-gradient(
+            100deg,
+            rgba(39, 197, 198, 0.19),
+            rgba(72, 119, 225, 0.16)
+        ) !important;
+    border: 1px solid rgba(54, 211, 207, 0.31) !important;
+    box-shadow: inset 3px 0 0 #35D6D0;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label p {
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
+/* ---------- HERO PANEL ---------- */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px !important;
+    border: 1px solid rgba(86, 191, 205, 0.28) !important;
+    background:
+        radial-gradient(
+            circle at 88% 15%,
+            rgba(39, 212, 202, 0.21),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 65% 100%,
+            rgba(65, 112, 226, 0.15),
+            transparent 35%
+        ),
+        linear-gradient(
+            115deg,
+            #112943,
+            #102137 55%,
+            #102B3D
+        ) !important;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- KPI CARDS ---------- */
+
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 145px;
+    padding: 19px 19px 17px !important;
+    border-radius: 17px !important;
+    border: 1px solid rgba(130, 169, 208, 0.17) !important;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(22, 40, 61, 0.97),
+            rgba(13, 27, 43, 0.98)
+        ) !important;
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.17),
+        inset 0 1px 0 rgba(255,255,255,0.025);
+    transition: transform 180ms ease, border-color 180ms ease,
+                box-shadow 180ms ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(53, 214, 208, 0.43) !important;
+    box-shadow: 0 13px 30px rgba(0, 0, 0, 0.25);
+}
+
+.kpi-value {
+    letter-spacing: -1.2px !important;
+    font-weight: 800 !important;
+    font-size: clamp(1.55rem, 2vw, 2.05rem) !important;
+    line-height: 1.2;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.kpi-top {
+    color: #A9BDD1 !important;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+}
+
+.kpi-icon {
+    border-radius: 10px !important;
+    background: rgba(53, 214, 208, 0.11) !important;
+    border: 1px solid rgba(53, 214, 208, 0.17);
+}
+
+/* ---------- SECTION HEADINGS ---------- */
+
+.section-head {
+    color: #F1F6FF !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 1.27rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.35px;
+    margin-top: 1.9rem !important;
+    margin-bottom: 0.45rem !important;
+}
+
+.section-note {
+    color: #91A6BD !important;
+    font-size: 0.88rem !important;
+    line-height: 1.65;
+    margin-bottom: 1.15rem !important;
+}
+
+.insight-card {
+    border-radius: 16px !important;
+    background: linear-gradient(
+        145deg,
+        rgba(23, 43, 64, 0.97),
+        rgba(14, 29, 46, 0.97)
+    ) !important;
+    border: 1px solid rgba(123, 169, 206, 0.17) !important;
+    padding: 19px !important;
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.insight-card:hover {
+    border-color: rgba(53, 214, 208, 0.36) !important;
+    transform: translateY(-2px);
+}
+
+/* ---------- STREAMLIT METRICS ---------- */
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(20, 39, 60, 0.96),
+        rgba(13, 27, 43, 0.97)
+    );
+    border: 1px solid var(--premium-border);
+    border-radius: 15px;
+    padding: 16px 17px;
+    box-shadow: 0 7px 20px rgba(0,0,0,0.12);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #A3B8CE !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #F4F8FF !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-weight: 700 !important;
+}
+
+/* ---------- CHARTS AND DATAFRAMES ---------- */
+
+[data-testid="stPlotlyChart"] {
+    border: 1px solid rgba(120, 164, 205, 0.14);
+    border-radius: 16px;
+    padding: 7px 7px 2px;
+    background: rgba(14, 27, 43, 0.48);
+}
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    border: 1px solid rgba(120, 164, 205, 0.18);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+/* ---------- INPUTS ---------- */
+
+.stSelectbox [data-baseweb="select"] > div,
+.stMultiSelect [data-baseweb="select"] > div,
+.stDateInput [data-baseweb="input"],
+.stTextInput [data-baseweb="input"],
+.stNumberInput [data-baseweb="input"] {
+    background: #101F31 !important;
+    border-color: rgba(125, 164, 202, 0.23) !important;
+    border-radius: 10px !important;
+}
+
+[data-baseweb="popover"] {
+    border: 1px solid rgba(77, 159, 190, 0.25) !important;
+    border-radius: 12px !important;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 10px !important;
+    border: 1px solid rgba(66, 205, 206, 0.31) !important;
+    background: linear-gradient(
+        110deg,
+        #126E78,
+        #245A91
+    ) !important;
+    color: #F6FCFF !important;
+    font-weight: 700 !important;
+    min-height: 2.55rem;
+    padding: 0.45rem 1.05rem !important;
+    box-shadow: 0 5px 16px rgba(15, 110, 130, 0.16);
+    transition: all 180ms ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    border-color: #4BE0D5 !important;
+    background: linear-gradient(
+        110deg,
+        #16848C,
+        #2D70AC
+    ) !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- EXPANDERS ---------- */
+
+[data-testid="stExpander"] {
+    border: 1px solid rgba(124, 166, 204, 0.17) !important;
+    border-radius: 13px !important;
+    background: rgba(15, 30, 47, 0.60);
+}
+
+/* ---------- ALERTS ---------- */
+
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+    border-width: 1px !important;
+}
+
+/* ---------- TYPOGRAPHY ---------- */
+
+h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    letter-spacing: -0.45px;
+}
+
+p, label, [data-testid="stCaptionContainer"] {
+    line-height: 1.55;
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 1.1rem 1rem 2rem;
+    }
+
+    .hero {
+        padding: 20px !important;
+        border-radius: 16px !important;
+    }
+
+    .kpi-card {
+        min-height: 125px;
+        padding: 15px !important;
+    }
+
+    .section-head {
+        font-size: 1.12rem !important;
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+
+
+# ============================================================
+# SHARED POSTGRESQL ENGINE
+# Process-level engine cache; workflow and runner remain
+# session-specific. The password is excluded from cache arguments.
+# ============================================================
+
+@st.cache_resource(show_spinner=False)
+def get_shared_operations_database_engine(
+    database_url_fingerprint,
+    _database_url
+):
+    from sqlalchemy.engine import make_url
+    from services.database.session import create_database_engine
+
+    parsed_url = make_url(_database_url)
+
+    return create_database_engine(url=parsed_url)
+
+
+# ============================================================
 # LOAD DATA AND MODEL
 # ============================================================
 
@@ -360,7 +734,7 @@ try:
     data = load_data()
     metadata = load_metadata()
 except Exception as exc:
-    st.error(f"Application initialization failed: {exc}")
+    st.error("Application initialization failed. Please contact support.")
     st.stop()
 
 
@@ -975,7 +1349,7 @@ elif page == "Energy Forecasting":
             st.success("Forecast generated successfully.")
 
         except Exception as exc:
-            st.error(f"Forecast generation failed: {exc}")
+            st.error("Forecast generation failed. Please retry or contact support.")
 
     # --------------------------------------------------------
     # Historical trend and forecast visualization
@@ -1591,7 +1965,7 @@ elif page == "Anomaly Intelligence":
         )
 
     except Exception as exc:
-        st.error(f"Anomaly analysis failed: {exc}")
+        st.error("Anomaly analysis failed. Please retry or contact support.")
 
 elif page == "Peak Demand":
 
@@ -1999,19 +2373,203 @@ elif page == "Operations Command Center":
     # -------------------------------------------------------------------------
 
     try:
+        # ---------------------------------------------------------------------
+        # CONTROLLED OPERATIONAL ALERT BACKEND
+        # JSON remains the default. PostgreSQL requires explicit opt-in.
+        # ---------------------------------------------------------------------
+
+        import os
+        from sqlalchemy import text as sqlalchemy_text
+        from sqlalchemy.engine import make_url
+
+        from services.database.session import (
+            create_database_engine,
+            create_session_factory,
+        )
+        from services.database.alert_repository import (
+            PostgresAlertRepository,
+        )
+
+        # Read settings without displaying secret values.
+        try:
+            _streamlit_secrets = st.secrets
+        except Exception:
+            _streamlit_secrets = {}
+
+        def _read_operations_setting(key, default=""):
+            value = os.environ.get(key)
+
+            if value is None or not str(value).strip():
+                try:
+                    value = _streamlit_secrets.get(key, default)
+                except Exception:
+                    value = default
+
+            if value is None:
+                return default
+
+            return str(value).strip()
+
+        selected_backend = _read_operations_setting(
+            "OPERATIONS_ALERT_BACKEND",
+            "JSON"
+        ).upper()
+
+        if selected_backend not in ("JSON", "POSTGRESQL"):
+            raise RuntimeError(
+                "OPERATIONS_ALERT_BACKEND must be JSON or POSTGRESQL."
+            )
+
+        # Prevent changing backend underneath an already-created session.
+        if "operations_workflow" in st.session_state:
+            existing_workflow = st.session_state["operations_workflow"]
+
+            active_backend = st.session_state.get(
+                "operations_backend_mode"
+            )
+
+            if active_backend is None:
+                inferred_backend = str(
+                    getattr(existing_workflow, "alert_backend", "")
+                ).upper()
+
+                if inferred_backend in ("JSON", "POSTGRESQL"):
+                    active_backend = inferred_backend
+
+            if active_backend != selected_backend:
+                raise RuntimeError(
+                    "Operational backend configuration changed during "
+                    "an active Streamlit session. Restart the session "
+                    "before switching between JSON and PostgreSQL."
+                )
+
+            st.session_state["operations_backend_mode"] = active_backend
+
+        # Create the workflow only once per Streamlit session.
         if "operations_workflow" not in st.session_state:
 
-            operational_storage = (
-                ROOT / "data" / "operational_events.json"
-            )
+            if selected_backend == "JSON":
 
-            st.session_state["operations_workflow"] = OperationalWorkflow(
-                history=data[REQUIRED].copy(),
-                alert_storage_path=operational_storage,
-                pf_warning_threshold=85.0,
-                pf_critical_threshold=75.0,
-                window_size=96
-            )
+                operational_storage = (
+                    ROOT / "data" / "operational_events.json"
+                )
+
+                workflow = OperationalWorkflow(
+                    history=data[REQUIRED].copy(),
+                    alert_storage_path=operational_storage,
+                    pf_warning_threshold=85.0,
+                    pf_critical_threshold=75.0,
+                    window_size=96
+                )
+
+            else:
+                # PostgreSQL mode: fail closed. Never silently fall back
+                # to JSON if the database is unavailable or misconfigured.
+
+                engine = None
+
+                try:
+                    from services.database.config import get_database_url
+
+                    raw_database_url = _read_operations_setting(
+                        "DATABASE_URL",
+                        ""
+                    )
+
+                    if raw_database_url:
+                        database_url = make_url(raw_database_url)
+
+                        if database_url.drivername in (
+                            "postgres",
+                            "postgresql",
+                        ):
+                            database_url = database_url.set(
+                                drivername="postgresql+psycopg"
+                            )
+
+                        if database_url.drivername not in (
+                            "postgresql+psycopg",
+                            "postgresql+psycopg2",
+                        ):
+                            raise RuntimeError(
+                                "DATABASE_URL must use PostgreSQL."
+                            )
+
+                        if not database_url.host or not database_url.database:
+                            raise RuntimeError(
+                                "DATABASE_URL is incomplete."
+                            )
+                    else:
+                        # Supports environment-based PG* configuration.
+                        database_url = get_database_url()
+
+                    if database_url is None:
+                        raise RuntimeError(
+                            "PostgreSQL connection settings are incomplete."
+                        )
+
+                    # Cache identity includes a one-way fingerprint.
+                    # The actual URL is excluded from Streamlit's cache key.
+                    database_url_string = database_url.render_as_string(
+                        hide_password=False
+                    )
+
+                    database_url_fingerprint = hashlib.sha256(
+                        database_url_string.encode("utf-8")
+                    ).hexdigest()
+
+                    engine = get_shared_operations_database_engine(
+                        database_url_fingerprint,
+                        database_url_string
+                    )
+
+                    # Explicit connection check before enabling the workflow.
+                    with engine.connect() as connection:
+                        result = connection.execute(
+                            sqlalchemy_text("SELECT 1")
+                        ).scalar_one()
+
+                        if result != 1:
+                            raise RuntimeError(
+                                "PostgreSQL connectivity check returned "
+                                "an unexpected result."
+                            )
+
+                    # Factory and workflow are intentionally session-specific.
+                    session_factory = create_session_factory(engine)
+
+                    repository = PostgresAlertRepository(
+                        session_factory
+                    )
+
+                    workflow = OperationalWorkflow(
+                        history=data[REQUIRED].copy(),
+                        alert_storage_path=None,
+                        pf_warning_threshold=85.0,
+                        pf_critical_threshold=75.0,
+                        window_size=96,
+                        alert_repository=repository,
+                    )
+
+                except Exception as exc:
+                    # Do not dispose a process-shared cached engine here.
+                    # Other active Streamlit sessions may be using it.
+                    raise RuntimeError(
+                        "PostgreSQL backend initialization failed. "
+                        "The application has NOT switched to JSON. "
+                        "Verify deployment dependencies, DATABASE_URL "
+                        "and database availability. "
+                        f"Cause: {type(exc).__name__}: {exc}"
+                    ) from exc
+
+                # Retain engine/session factory for this Streamlit session.
+                st.session_state["operations_database_engine"] = engine
+                st.session_state["operations_session_factory"] = (
+                    session_factory
+                )
+
+            st.session_state["operations_workflow"] = workflow
+            st.session_state["operations_backend_mode"] = selected_backend
 
             st.session_state["operations_cursor"] = min(
                 100, len(data) - 1
@@ -2021,8 +2579,92 @@ elif page == "Operations Command Center":
 
         workflow = st.session_state["operations_workflow"]
 
+        # Confirm that the workflow is consistent with the selected backend.
+        if st.session_state.get("operations_backend_mode") != selected_backend:
+            raise RuntimeError(
+                "Operational workflow backend does not match configuration."
+            )
+
+        if selected_backend == "POSTGRESQL":
+            if "operations_database_engine" not in st.session_state:
+                raise RuntimeError(
+                    "PostgreSQL engine is missing from the active session."
+                )
+
+        # Preserve the existing quality-gated runner initialization below.
+
+        workflow = st.session_state["operations_workflow"]
+
+        # ---------------------------------------------------------------------
+        # QUALITY-GATED OPERATIONS RUNNER
+        # Historical telemetry is quality-checked before workflow processing.
+        # ---------------------------------------------------------------------
+
+        if "operations_runner" not in st.session_state:
+            st.session_state["operations_runner"] = QualityGatedOperationsRunner(
+                history=data[REQUIRED].copy(),
+                workflow=workflow,
+                window_size=96
+            )
+
+        runner = st.session_state["operations_runner"]
+
+        def run_quality_gated_cycle(cursor):
+            gateway_response = runner.process_cursor(cursor)
+
+            if not isinstance(gateway_response, dict):
+                raise RuntimeError(
+                    "Operations gateway returned an invalid response."
+                )
+
+            if gateway_response.get("status") != "PROCESSED":
+                reason = gateway_response.get(
+                    "reason",
+                    "Telemetry quality gate did not authorize processing."
+                )
+                raise RuntimeError(
+                    f"Quality-gated screening blocked: {reason}"
+                )
+
+            if gateway_response.get("workflow_invoked") is not True:
+                raise RuntimeError(
+                    "Gateway did not confirm workflow invocation."
+                )
+
+            workflow_result = gateway_response.get("result")
+
+            if not isinstance(workflow_result, dict):
+                raise RuntimeError(
+                    "Gateway did not return a valid workflow result."
+                )
+
+            # Preserve the original workflow result contract for existing UI.
+            workflow_result = dict(workflow_result)
+
+            # Attach quality evidence without changing existing result fields.
+            workflow_result["quality_gate"] = gateway_response.get(
+                "quality_gate", {}
+            )
+            workflow_result["integration_metadata"] = {
+                "gateway_status": gateway_response.get("status"),
+                "workflow_invoked": gateway_response.get("workflow_invoked"),
+                "gateway_version": gateway_response.get("gateway_version"),
+                "cleanup_attempted": gateway_response.get(
+                    "cleanup_attempted", False
+                ),
+                "cleanup_status": gateway_response.get(
+                    "cleanup_status", "NOT_REPORTED"
+                ),
+                "cleanup_error": gateway_response.get("cleanup_error"),
+                "source_mode": "HISTORICAL_REPLAY_DEMO",
+                "is_live": False,
+                "is_simulated": True
+            }
+
+            return workflow_result
+
     except Exception as exc:
-        st.error(f"Operations workflow initialization failed: {exc}")
+        st.error("Operations workflow initialization failed. Please contact support.")
         st.stop()
 
     # -------------------------------------------------------------------------
@@ -2084,7 +2726,7 @@ elif page == "Operations Command Center":
 
     if run_selected:
         try:
-            result = workflow.process_cursor(selected_cursor)
+            result = run_quality_gated_cycle(selected_cursor)
 
             st.session_state["operations_cursor"] = selected_cursor
             st.session_state["operations_latest_result"] = result
@@ -2092,7 +2734,21 @@ elif page == "Operations Command Center":
             st.success("Historical screening cycle completed.")
 
         except Exception as exc:
-            st.error(f"Screening cycle failed: {exc}")
+            cleanup_metadata = getattr(exc, "cleanup_metadata", None)
+            if isinstance(cleanup_metadata, dict):
+                cleanup_status = cleanup_metadata.get(
+                    "cleanup_status", "NOT_REPORTED"
+                )
+                if cleanup_status == "FAILED":
+                    st.warning(
+                        "Telemetry cleanup encountered an issue. "
+                        "Please contact support."
+                    )
+                elif cleanup_status == "SUCCEEDED":
+                    st.caption("Telemetry source cleanup completed.")
+                elif cleanup_status == "NOT_ATTEMPTED":
+                    st.caption("Telemetry source cleanup was not attempted.")
+            st.error("Screening cycle failed. Please retry or contact support.")
 
     if advance_and_run:
         try:
@@ -2102,7 +2758,7 @@ elif page == "Operations Command Center":
                 loop=loop_replay
             )
 
-            result = workflow.process_cursor(next_cursor)
+            result = run_quality_gated_cycle(next_cursor)
 
             st.session_state["operations_cursor"] = next_cursor
             st.session_state["operations_latest_result"] = result
@@ -2110,7 +2766,21 @@ elif page == "Operations Command Center":
             st.success("Replay advanced and screening cycle completed.")
 
         except Exception as exc:
-            st.error(f"Replay advancement failed: {exc}")
+            cleanup_metadata = getattr(exc, "cleanup_metadata", None)
+            if isinstance(cleanup_metadata, dict):
+                cleanup_status = cleanup_metadata.get(
+                    "cleanup_status", "NOT_REPORTED"
+                )
+                if cleanup_status == "FAILED":
+                    st.warning(
+                        "Telemetry cleanup encountered an issue. "
+                        "Please contact support."
+                    )
+                elif cleanup_status == "SUCCEEDED":
+                    st.caption("Telemetry source cleanup completed.")
+                elif cleanup_status == "NOT_ATTEMPTED":
+                    st.caption("Telemetry source cleanup was not attempted.")
+            st.error("Replay advancement failed. Please retry or contact support.")
 
     latest = st.session_state.get("operations_latest_result")
 
@@ -2305,6 +2975,11 @@ elif page == "Operations Command Center":
                 if event["event_id"] == selected_event_id
             )
 
+            # State-aware controls prevent invalid repeated actions.
+            selected_event_status = str(
+                selected_event.get("status", "")
+            ).upper()
+
             with st.expander("Selected event evidence and audit history"):
                 st.write("**Evidence:**", selected_event.get("evidence"))
                 st.write(
@@ -2331,7 +3006,8 @@ elif page == "Operations Command Center":
 
                 if st.button(
                     "Acknowledge Selected Event",
-                    width="stretch"
+                    width="stretch",
+                    disabled=(selected_event_status != "NEW")
                 ):
 
                     try:
@@ -2345,7 +3021,7 @@ elif page == "Operations Command Center":
                         st.rerun()
 
                     except Exception as exc:
-                        st.error(f"Could not acknowledge event: {exc}")
+                        st.error("The event could not be acknowledged. Please retry or contact support.")
 
             with event_action_right:
 
@@ -2360,7 +3036,8 @@ elif page == "Operations Command Center":
 
                 if st.button(
                     "Resolve Selected Event",
-                    width="stretch"
+                    width="stretch",
+                    disabled=(selected_event_status == "RESOLVED")
                 ):
 
                     try:
@@ -2379,7 +3056,7 @@ elif page == "Operations Command Center":
                             st.rerun()
 
                     except Exception as exc:
-                        st.error(f"Could not resolve event: {exc}")
+                        st.error("The event could not be resolved. Please retry or contact support.")
 
         else:
             st.info(
@@ -2388,7 +3065,7 @@ elif page == "Operations Command Center":
             )
 
     except Exception as exc:
-        st.error(f"Event management could not be loaded: {exc}")
+        st.error("Event management could not be loaded. Please retry or contact support.")
 
     # -------------------------------------------------------------------------
     # ENGINEERING RECOMMENDATIONS

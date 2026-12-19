@@ -29,6 +29,7 @@ from services.operations_intelligence import (
 )
 
 from services.alert_management import AlertManager
+from services.database.alert_adapter import AlertRepositoryAdapter
 
 from services.recommendation_engine import build_recommendations
 
@@ -131,6 +132,7 @@ class OperationalWorkflow:
         pf_warning_threshold=85.0,
         pf_critical_threshold=75.0,
         window_size=96,
+        alert_repository=None,
     ):
         self.history = validate_telemetry_history(history)
 
@@ -138,9 +140,26 @@ class OperationalWorkflow:
             self.history
         )
 
-        self.alert_manager = AlertManager(
-            str(alert_storage_path)
-        )
+        if alert_repository is None:
+            if alert_storage_path is None:
+                raise ValueError(
+                    "alert_storage_path is required when using JSON storage."
+                )
+
+            self.alert_manager = AlertManager(
+                str(alert_storage_path)
+            )
+            self.alert_backend = "JSON"
+
+        else:
+            self.alert_manager = AlertRepositoryAdapter(
+                alert_repository
+            )
+            self.alert_backend = getattr(
+                alert_repository,
+                "backend_name",
+                "INJECTED_REPOSITORY",
+            )
 
         self.pf_warning_threshold = float(
             pf_warning_threshold

@@ -1,0 +1,110 @@
+{
+  "phase": "8.5C",
+  "title": "Streamlit Runtime & Operations UI Regression",
+  "total_tests": 19,
+  "passed": 19,
+  "failed": 0,
+  "status": "PASS",
+  "tests": [
+    {
+      "name": "Production event store snapshot captured",
+      "passed": true,
+      "detail": "existed_before=True"
+    },
+    {
+      "name": "Streamlit app starts without uncaught exceptions",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "name": "Operations Command Center page loads",
+      "passed": true,
+      "detail": "navigation=radio, exceptions=0"
+    },
+    {
+      "name": "Selected-record screening button rendered",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Advance-and-run button rendered",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Selected screening completes without uncaught exception",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "name": "Selected screening success confirmation rendered",
+      "passed": true,
+      "detail": "['Historical screening cycle completed.']"
+    },
+    {
+      "name": "Latest operations result stored in session state",
+      "passed": true,
+      "detail": "type=dict"
+    },
+    {
+      "name": "Accepted quality metadata reaches UI session state",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Historical replay disclaimer metadata preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Advance cycle completes without uncaught exception",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "name": "Advance cycle success confirmation rendered",
+      "passed": true,
+      "detail": "['Replay advanced and screening cycle completed.']"
+    },
+    {
+      "name": "Advanced cycle result stored",
+      "passed": true,
+      "detail": "type=dict"
+    },
+    {
+      "name": "Advance action also passed quality gateway",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Operations page remains active after event-related rendering",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Production event store restored to original state",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "app.py unchanged during runtime tests",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Historical dataset unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Production event store SHA256 matches original",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "app_sha256": "2b7333806c88e5ec633cdebb2a701d61d4a54b6f447767c37e8cf033dde4bdcc",
+  "dataset_sha256": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e",
+  "production_event_store_restored": true,
+  "git_commit_performed": false,
+  "git_push_performed": false
+}

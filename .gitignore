@@ -15,3 +15,5 @@ reports/
 
 # Include timestamped phase backup filenames
 app.py.phase*_backup*
+
+*.bak

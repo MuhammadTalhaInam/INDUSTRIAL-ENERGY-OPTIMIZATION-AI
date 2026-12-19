@@ -1,0 +1,116 @@
+{
+  "phase": "8.5D",
+  "title": "Event Management UI Regression",
+  "timestamp": "2026-12-16T08:17:51.892201",
+  "tests": [
+    {
+      "test": "Project files exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "App syntax is valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Production event store snapshot captured",
+      "passed": true,
+      "detail": "existed_before=True"
+    },
+    {
+      "test": "App starts without uncaught exceptions",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "test": "Operations Command Center opens",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Initial screening executes",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "test": "A test event is available for lifecycle testing",
+      "passed": true,
+      "detail": "events=2"
+    },
+    {
+      "test": "Event can be selected through UI",
+      "passed": true,
+      "detail": "selected=Very low lagging power factor | CRITICAL | NEW | 5bb8e198"
+    },
+    {
+      "test": "Acknowledge action has no uncaught exception",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event transitions to ACKNOWLEDGED",
+      "passed": false,
+      "detail": "status="
+    },
+    {
+      "test": "Resolve action has no uncaught exception",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event transitions to RESOLVED",
+      "passed": false,
+      "detail": "status="
+    },
+    {
+      "test": "Audit history contains acknowledgement",
+      "passed": false,
+      "detail": "entries=0"
+    },
+    {
+      "test": "Audit history contains resolution",
+      "passed": false,
+      "detail": "entries=0"
+    },
+    {
+      "test": "No uncaught Streamlit exceptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "No Streamlit error messages",
+      "passed": false,
+      "detail": "errors=['A resolution explanation is required.']"
+    },
+    {
+      "test": "Production event store restored exactly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "app.py unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "details": {
+    "initial_event_count": 2,
+    "selected_event_id": "Very low lagging power factor | CRITICAL | NEW | 5bb8e198",
+    "status_after_acknowledge": "",
+    "status_after_resolve": "",
+    "audit_history_entries": 0,
+    "streamlit_exceptions": [],
+    "streamlit_ui_errors": [
+      "A resolution explanation is required."
+    ]
+  },
+  "passed": 14,
+  "failed": 5,
+  "disclaimer": "This is an isolated historical replay UI regression. It does not validate live plant telemetry or production controls."
+}

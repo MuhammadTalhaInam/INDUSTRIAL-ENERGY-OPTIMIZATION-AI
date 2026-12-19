@@ -1,0 +1,34 @@
+{
+  "project": "INDUSTRIAL ENERGY AI",
+  "backup_timestamp": "20261214_194552",
+  "project_root": "/content/INDUSTRIAL_ENERGY_AI",
+  "required_files": {
+    "app.py": {
+      "size_bytes": 57141,
+      "sha256": "43f22e914504322baccd08459690f1b57627e090f2dbf6925b8d5951b12b208b"
+    },
+    "requirements.txt": {
+      "size_bytes": 120,
+      "sha256": "34e5daa366d40ed2a5a8643ce99c635954044ae4dc0e9c2e522e83a8b64eb4a1"
+    },
+    "data/historical_energy_data.csv": {
+      "size_bytes": 3936734,
+      "sha256": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e"
+    },
+    "models/industrial_energy_forecasting_model.joblib": {
+      "size_bytes": 114939369,
+      "sha256": "33f6b4b6c1f66d18d789b29bef5f2f70ad64d1adec8daf79a8a01e82df9cb502"
+    },
+    "config/model_metadata.json": {
+      "size_bytes": 1516,
+      "sha256": "50d77f0e8b82837acb5993fc4ecbc13c37e760837d4c848e3ea6a84efe4bdc69"
+    }
+  },
+  "git_information": {
+    "branch": "main",
+    "commit": "c0f85065dba7ae87293fbeb20e083f02be91720a",
+    "status": "?? requirements.txt.phase19_38_backup_20261214_180744",
+    "remote": "origin\thttps://github.com/MuhammadTalhaInam/INDUSTRIAL-ENERGY-OPTIMIZATION-AI.git (fetch)\norigin\thttps://github.com/MuhammadTalhaInam/INDUSTRIAL-ENERGY-OPTIMIZATION-AI.git (push)",
+    "saved_at": "2026-12-14T19:45:52.828961"
+  }
+}

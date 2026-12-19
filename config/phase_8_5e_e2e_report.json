@@ -1,0 +1,244 @@
+{
+  "phase": "8.5E",
+  "title": "End-to-End Operations Acceptance Test",
+  "tests": [
+    {
+      "test": "Project root exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Application exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "app.py syntax is valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset has expected record count",
+      "passed": true,
+      "detail": "records=35040"
+    },
+    {
+      "test": "Historical dataset timestamps are valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Existing telemetry validation accepts historical data",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset passes quality assessment",
+      "passed": true,
+      "detail": "score=100.0, issues=0"
+    },
+    {
+      "test": "Historical replay source connects",
+      "passed": true,
+      "detail": "health=CONNECTED"
+    },
+    {
+      "test": "Source is explicitly marked as simulated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Source returns requested 96-record batch",
+      "passed": true,
+      "detail": "records=96"
+    },
+    {
+      "test": "Source disconnects correctly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Quality gateway releases clean telemetry",
+      "passed": true,
+      "detail": "released=96"
+    },
+    {
+      "test": "Quality-gated runner processes selected cursor",
+      "passed": true,
+      "detail": "status=PROCESSED"
+    },
+    {
+      "test": "Operations result contains accepted quality-gate evidence",
+      "passed": true,
+      "detail": "gate_status=ACCEPTED"
+    },
+    {
+      "test": "Operations processing remains historical demo mode",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Operational workflow generates advisory events",
+      "passed": true,
+      "detail": "events=1"
+    },
+    {
+      "test": "Repeated cursor does not create duplicate events",
+      "passed": true,
+      "detail": "before=1, after=1"
+    },
+    {
+      "test": "Repeated processing remains quality gated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event acknowledgement changes lifecycle status",
+      "passed": true,
+      "detail": "status=ACKNOWLEDGED"
+    },
+    {
+      "test": "Acknowledgement actor is persisted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event transitions to RESOLVED",
+      "passed": true,
+      "detail": "status=RESOLVED"
+    },
+    {
+      "test": "Resolution note is persisted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Audit history contains CREATED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Audit history contains ACKNOWLEDGED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Audit history contains RESOLVED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Temporary event store exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Temporary event store contains valid JSON",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event survives workflow restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Resolved status survives workflow restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Audit history survives workflow restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Repeated replay does not reopen resolved event",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Post-restart replay passes quality gateway",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Production event store was not modified",
+      "passed": true,
+      "detail": "before=5aedb4c1b25b412e20bce9e03008afedcc09e6db34a07bb4c8ebe959979d9cbd, after=5aedb4c1b25b412e20bce9e03008afedcc09e6db34a07bb4c8ebe959979d9cbd"
+    },
+    {
+      "test": "app.py remains unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset remains unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Production event store remains unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Git HEAD remains readable",
+      "passed": true,
+      "detail": "26f8685716e7"
+    }
+  ],
+  "details": {
+    "dataset_records": 35040,
+    "dataset_sha256_before": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e",
+    "quality_assessment": {
+      "score": 100.0,
+      "grade": "EXCELLENT",
+      "status": "PASS",
+      "issues": 0
+    },
+    "initial_event_count": 1,
+    "audit_actions": [
+      "CREATED",
+      "ACKNOWLEDGED",
+      "RESOLVED"
+    ],
+    "recovered_event_status": "RESOLVED",
+    "git_head": "26f8685716e7e1379c47c90124d0a57da34c11cd",
+    "git_status": [
+      " M app.py",
+      "?? BACKUP_MANIFEST.json",
+      "?? PROJECT_BACKUP_MANIFEST.json",
+      "?? config/data_quality_baseline_report.json",
+      "?? config/phase_8_3a_source_adapter_report.json",
+      "?? config/phase_8_3c_gateway_report.json",
+      "?? config/phase_8_4e_regression_report.json",
+      "?? config/phase_8_5b_integration_report.json",
+      "?? config/phase_8_5c_runtime_report.json",
+      "?? config/phase_8_5d_corrected_report.json",
+      "?? config/phase_8_5d_event_ui_report.json",
+      "?? data/operational_events.json",
+      "?? requirements.txt.phase19_38_backup_20261214_180744",
+      "?? services/data_quality_engine.py",
+      "?? services/operations_gateway.py",
+      "?? services/quality_gateway.py",
+      "?? services/telemetry_source.py"
+    ]
+  },
+  "total": 38,
+  "passed": 38,
+  "failed": 0,
+  "overall_status": "PASS",
+  "limitations": [
+    "Historical replay only; no live industrial telemetry.",
+    "No PLC, SCADA, OPC-UA or MQTT connection is validated.",
+    "No equipment control is enabled.",
+    "Advisory events do not establish confirmed equipment faults.",
+    "This is an isolated MVP acceptance test, not site commissioning."
+  ]
+}

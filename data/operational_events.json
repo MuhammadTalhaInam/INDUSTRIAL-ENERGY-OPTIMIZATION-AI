@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-16T17:42:54.909212+00:00",
+  "events": [
+    {
+      "event_id": "e6755790-02e2-41e6-849d-addcd32d82db",
+      "fingerprint": "b456923db2e585fd4fe87c175df7be560584cdec57130963b0f279c9100640e3",
+      "alert_code": "POWER_FACTOR_LOW_CRITICAL",
+      "title": "Very low lagging power factor",
+      "severity": "CRITICAL",
+      "status": "NEW",
+      "metric": "Lagging power factor",
+      "evidence": "The measured value is below the configured critical screening threshold.",
+      "recommendation": "Have a qualified electrical engineer inspect reactive loads and power-factor correction equipment. Do not switch compensation equipment automatically.",
+      "observed_at": "2018-01-02 01:15:00",
+      "created_at": "2026-12-16T05:41:21.914988+00:00",
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "source_mode": "HISTORICAL_REPLAY_DEMO",
+      "is_simulated": true,
+      "is_live": false,
+      "history": [
+        {
+          "action": "CREATED",
+          "at": "2026-12-16T05:41:21.914988+00:00",
+          "actor": "SYSTEM",
+          "note": "Alert ingested into event manager."
+        }
+      ]
+    },
+    {
+      "event_id": "e0e0f5ef-8c67-4b95-9fb5-d51a382dc760",
+      "fingerprint": "297417cf863807063e020c66a0b7dad85dfdb4667345259df359476e0cb726f6",
+      "alert_code": "POWER_FACTOR_LOW_CRITICAL",
+      "title": "Very low lagging power factor",
+      "severity": "CRITICAL",
+      "status": "NEW",
+      "metric": "Lagging power factor",
+      "evidence": "The measured value is below the configured critical screening threshold.",
+      "recommendation": "Have a qualified electrical engineer inspect reactive loads and power-factor correction equipment. Do not switch compensation equipment automatically.",
+      "observed_at": "2018-01-02 01:00:00",
+      "created_at": "2026-12-16T17:42:54.909163+00:00",
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "source_mode": "HISTORICAL_REPLAY_DEMO",
+      "is_simulated": true,
+      "is_live": false,
+      "history": [
+        {
+          "action": "CREATED",
+          "at": "2026-12-16T17:42:54.909163+00:00",
+          "actor": "SYSTEM",
+          "note": "Alert ingested into event manager."
+        }
+      ]
+    }
+  ]
+}

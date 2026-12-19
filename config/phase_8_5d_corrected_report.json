@@ -1,0 +1,137 @@
+{
+  "phase": "8.5D_CORRECTED",
+  "title": "Event Management UI Regression",
+  "timestamp": "2026-12-16T08:20:31.547759",
+  "tests": [
+    {
+      "test": "Project files exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Production event store snapshot captured",
+      "passed": true,
+      "detail": "existed_before=True"
+    },
+    {
+      "test": "Initial app run has no uncaught exceptions",
+      "passed": true,
+      "detail": "exceptions=0"
+    },
+    {
+      "test": "Operations Command Center loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Screening completed without exception",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "At least one event exists",
+      "passed": true,
+      "detail": "event_count=2"
+    },
+    {
+      "test": "A valid event ID was obtained from workflow",
+      "passed": true,
+      "detail": "event_id=e258239a-88b0-484e-bdbc-e241a7ff9cc5"
+    },
+    {
+      "test": "Correct event ID selected in UI",
+      "passed": true,
+      "detail": "selected=e258239a-88b0-484e-bdbc-e241a7ff9cc5"
+    },
+    {
+      "test": "Acknowledge action has no uncaught exception",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event status becomes ACKNOWLEDGED",
+      "passed": true,
+      "detail": "status=ACKNOWLEDGED"
+    },
+    {
+      "test": "Acknowledgement recorded in event history",
+      "passed": true,
+      "detail": "history_actions=['CREATED', 'ACKNOWLEDGED']"
+    },
+    {
+      "test": "Resolution explanation textarea found",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Resolution explanation populated",
+      "passed": true,
+      "detail": "characters=86"
+    },
+    {
+      "test": "Resolve action has no uncaught exception",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Event status becomes RESOLVED",
+      "passed": true,
+      "detail": "status=RESOLVED"
+    },
+    {
+      "test": "Audit history contains ACKNOWLEDGED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Audit history contains RESOLVED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Resolution explanation persisted on event",
+      "passed": true,
+      "detail": "stored_characters=86"
+    },
+    {
+      "test": "No uncaught Streamlit exceptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "No Streamlit error messages",
+      "passed": true,
+      "detail": "errors=[]"
+    },
+    {
+      "test": "Production event store restored byte-for-byte",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "app.py unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Historical dataset unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "details": {
+    "target_event_id": "e258239a-88b0-484e-bdbc-e241a7ff9cc5",
+    "initial_status": "NEW",
+    "status_after_acknowledge": "ACKNOWLEDGED",
+    "status_after_resolve": "RESOLVED",
+    "final_history_actions": [
+      "CREATED",
+      "ACKNOWLEDGED",
+      "RESOLVED"
+    ],
+    "resolution_note_persisted": true
+  },
+  "passed": 23,
+  "failed": 0,
+  "disclaimer": "Isolated historical replay UI regression only. No live industrial telemetry or equipment control validated."
+}

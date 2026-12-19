@@ -1,0 +1,167 @@
+{
+  "project": "INDUSTRIAL ENERGY AI",
+  "backup_type": "Complete project backup",
+  "created_at_pakistan": "20261216_013211",
+  "file_count": 39,
+  "app_sha256": "8404ca3bbba755aa8512a3fd3cb064c6dffd6123d53b4e17c59d0b4a6b142210",
+  "model_sha256": "33f6b4b6c1f66d18d789b29bef5f2f70ad64d1adec8daf79a8a01e82df9cb502",
+  "dataset_sha256": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e",
+  "files": {
+    ".gitattributes": {
+      "size": 86,
+      "sha256": "01817dee718260a6b004e803a202496c2d7b03d7002b4e453c1ee9d24b299e25"
+    },
+    ".gitignore": {
+      "size": 355,
+      "sha256": "e5a205efde833995f8e759c425fd9877be55931b0a0640f7be168645a783a8d8"
+    },
+    "BACKUP_MANIFEST.json": {
+      "size": 1346,
+      "sha256": "2f6c90e09fab0e749865b8249a7dc7c16011cd6e76d09cebe27f626133c37b24"
+    },
+    "README.md": {
+      "size": 3488,
+      "sha256": "ea889d96392bcf26ef35227881cb22868e9e40983538a53217a6a7e1defd6c3b"
+    },
+    "app.py": {
+      "size": 73235,
+      "sha256": "8404ca3bbba755aa8512a3fd3cb064c6dffd6123d53b4e17c59d0b4a6b142210"
+    },
+    "app.py.phase19_11_backup": {
+      "size": 6672,
+      "sha256": "ae2321b9f5bb7831766fe383bab01bad8a11c511fab59fe36ff80aa01ae5e0ed"
+    },
+    "app.py.phase19_13_backup": {
+      "size": 26223,
+      "sha256": "cb07417cb1d3f2d3232c71fabf627ad620840b5c3d0a1e0bd58dce084e05a616"
+    },
+    "app.py.phase19_15_audit_backup": {
+      "size": 43569,
+      "sha256": "b9d964860c19d247817782043e98cca32962ae630931835efc0c6671a7ce4c0c"
+    },
+    "app.py.phase19_17_backup_20261214_170340": {
+      "size": 43569,
+      "sha256": "b9d964860c19d247817782043e98cca32962ae630931835efc0c6671a7ce4c0c"
+    },
+    "app.py.phase19_17_corrected_backup_20261214_170648": {
+      "size": 43569,
+      "sha256": "b9d964860c19d247817782043e98cca32962ae630931835efc0c6671a7ce4c0c"
+    },
+    "app.py.phase19_31_backup_20261214_175053": {
+      "size": 56138,
+      "sha256": "ace852249637531cea1f035e6b0bf7626d17307a0be89fe0177b6ef3e1f72b05"
+    },
+    "assets/style.css": {
+      "size": 5799,
+      "sha256": "5699c5efd8c2a2eaea7634d5da504a161d087446d4e9325f170fbaa22627f9b6"
+    },
+    "config/forecasting_validation_report.json": {
+      "size": 478,
+      "sha256": "07a878e00e145867a2fb78e0a65d21d7a7783cdd685d5bc9e2b2a233b9f03a15"
+    },
+    "config/model_metadata.json": {
+      "size": 1516,
+      "sha256": "50d77f0e8b82837acb5993fc4ecbc13c37e760837d4c848e3ea6a84efe4bdc69"
+    },
+    "config/phase_19_14_audit_report.json": {
+      "size": 2113,
+      "sha256": "34f4ca07ed0d6b19deef3c481ed2746ad50f378a6c2b8909325e3a218a562e7d"
+    },
+    "config/phase_19_15_audit_report.json": {
+      "size": 9021,
+      "sha256": "f6f4461608a2271c4c96970d18298c5882545fee16c049c098cd99cf8d6bf253"
+    },
+    "config/phase_19_16_source_inspection.json": {
+      "size": 4636,
+      "sha256": "3f05749138d294d2b5221f033cf41c6918a234edd8ac3911882846f0e13fc95a"
+    },
+    "config/phase_19_17_implementation_report.json": {
+      "size": 345,
+      "sha256": "934484f3428e4f39c98c7a86bfb3e083842b35130c3649cc3cdd239556f29647"
+    },
+    "config/phase_19_32_regression_report.json": {
+      "size": 4979,
+      "sha256": "643babaf5d0cbe3a589c2a4fa6fb973b02795319e70ce4c8ebbd3da968b3aa84"
+    },
+    "config/project_config.json": {
+      "size": 964,
+      "sha256": "b07901475cf00cc8dac4b0cceba418c10af4ee46de96a0c2ef6707458a777c37"
+    },
+    "data/historical_energy_data.csv": {
+      "size": 3936734,
+      "sha256": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e"
+    },
+    "logs/dashboard.log": {
+      "size": 3075,
+      "sha256": "1bd29a54885980c71f44181b9539ad63fc1cbf4aa823a739203f0a8afc509f12"
+    },
+    "logs/streamlit.log": {
+      "size": 57033,
+      "sha256": "f123827067eab964300c99a41c923a4c6d3b0f1a7b876a4335dbb6f8dec408c8"
+    },
+    "models/feature_importance.csv": {
+      "size": 834,
+      "sha256": "b634db0397cf5f3181d5fdc0d4c9575bb0041a7a4bc986186e4c0105cd61b75a"
+    },
+    "models/industrial_energy_forecasting_model.joblib": {
+      "size": 114939369,
+      "sha256": "33f6b4b6c1f66d18d789b29bef5f2f70ad64d1adec8daf79a8a01e82df9cb502"
+    },
+    "reports/phase_19_18_validation/forecast_validation.csv": {
+      "size": 164,
+      "sha256": "603fab374350a173fc22679fd53032a468299aa2a2e7834fbf8074826550ae1f"
+    },
+    "reports/phase_19_18_validation/forecast_validation.pdf": {
+      "size": 1877,
+      "sha256": "655b68d604d9941b9952b4c0f1c2390e341be5b07d9c1a85027d9b2a1c304459"
+    },
+    "reports/phase_19_18_validation/forecast_validation.xlsx": {
+      "size": 13315,
+      "sha256": "957d4f9daa38bd3c7831024c0ab757c76bf9d39c9b93ed45f56f3955a5e71a21"
+    },
+    "reports/phase_19_18_validation/validation_report.json": {
+      "size": 195,
+      "sha256": "47d7f89a7369f69e7f2308de6052df389f961096f19142789b4eb51238c9258e"
+    },
+    "requirements.txt": {
+      "size": 120,
+      "sha256": "34e5daa366d40ed2a5a8643ce99c635954044ae4dc0e9c2e522e83a8b64eb4a1"
+    },
+    "requirements.txt.phase19_38_backup_20261214_180744": {
+      "size": 140,
+      "sha256": "d0eea216096377df0825bd7ba0f37b294afdcf2eabf7a77b3cdad5606edf7aab"
+    },
+    "services/__init__.py": {
+      "size": 44,
+      "sha256": "b6443159246d30103e56eb8d49c77af7537af42fadaccea6ad16f5d45d4e9aa8"
+    },
+    "services/alert_management.py": {
+      "size": 12860,
+      "sha256": "7a02f618edff9a97b5b27503bfff774601d3b7256895550ba86f4034b5389432"
+    },
+    "services/feature_engineering.py": {
+      "size": 4141,
+      "sha256": "fa637851c353143d9cb14f850317d613a72ace15866bf574befab7b3190a5dfe"
+    },
+    "services/forecasting_engine.py": {
+      "size": 2169,
+      "sha256": "306700fa1008d9f15728cf1d8e1b61f77efaccfa9d9be243d71adaf9d2c68a8e"
+    },
+    "services/operational_workflow.py": {
+      "size": 10171,
+      "sha256": "182c8d9505173e887ca4d5d8a6a32b17c415d414f88fe5a62301d65038751113"
+    },
+    "services/operations_intelligence.py": {
+      "size": 7991,
+      "sha256": "36ccb225a3ac4f1e213bdea0c2ddf27bac636528bc88f5b722bc10b800bd628f"
+    },
+    "services/recommendation_engine.py": {
+      "size": 11767,
+      "sha256": "8b6456bd42f1a42f69ec66a783f96d99024996253bf332f5a0fab0d0ad49b070"
+    },
+    "services/telemetry_engine.py": {
+      "size": 4687,
+      "sha256": "62e163eeb3cab61836d2af15565a224e10afb991ef8a74ef1a472f7979b158f9"
+    }
+  }
+}

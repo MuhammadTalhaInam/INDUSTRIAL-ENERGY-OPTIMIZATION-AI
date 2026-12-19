@@ -1,0 +1,176 @@
+{
+  "phase": "8.4E",
+  "title": "Gateway Boundary & Resilience Regression",
+  "total_tests": 32,
+  "passed": 32,
+  "failed": 0,
+  "status": "PASS",
+  "tests": [
+    {
+      "name": "FIRST RECORD (cursor=0)",
+      "passed": true,
+      "detail": "status=PROCESSED, records=1, window_end=0"
+    },
+    {
+      "name": "FIRST FULL WINDOW (cursor=95)",
+      "passed": true,
+      "detail": "status=PROCESSED, records=96, window_end=95"
+    },
+    {
+      "name": "WINDOW AFTER BOUNDARY (cursor=96)",
+      "passed": true,
+      "detail": "status=PROCESSED, records=96, window_end=96"
+    },
+    {
+      "name": "FINAL DATASET RECORD (cursor=35039)",
+      "passed": true,
+      "detail": "status=PROCESSED, records=96, window_end=35039"
+    },
+    {
+      "name": "NEGATIVE CURSOR",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "CURSOR AT DATASET LENGTH",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "CURSOR ABOVE DATASET",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "BOOLEAN CURSOR",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "FLOAT CURSOR",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "STRING CURSOR",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "NONE CURSOR",
+      "passed": true,
+      "detail": "Input rejected"
+    },
+    {
+      "name": "First accepted run invokes workflow exactly once",
+      "passed": true,
+      "detail": "invocations=1"
+    },
+    {
+      "name": "Second accepted run invokes workflow exactly once",
+      "passed": true,
+      "detail": "cumulative_invocations=2"
+    },
+    {
+      "name": "Source disconnect attempted after processing",
+      "passed": true,
+      "detail": "disconnect_calls=1"
+    },
+    {
+      "name": "Source is disconnected after processing",
+      "passed": true,
+      "detail": "observations=[True]"
+    },
+    {
+      "name": "Normal processing still succeeds",
+      "passed": true,
+      "detail": "status=PROCESSED"
+    },
+    {
+      "name": "Injected source exception is surfaced",
+      "passed": true,
+      "detail": "OperationsGatewayError: Telemetry quality-gate read failed: PHASE_8_4E_INJECTED_SOURCE_FAILURE"
+    },
+    {
+      "name": "Workflow is not invoked after source failure",
+      "passed": true,
+      "detail": "invocations=0"
+    },
+    {
+      "name": "No test event store is created by failed source read",
+      "passed": true,
+      "detail": "event_store_exists=False"
+    },
+    {
+      "name": "ACCEPTED status",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "PASS assessment",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "All checked records released",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "No records withheld",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Exact window match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Workflow observation match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Historical demo source",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Not live",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Explicitly simulated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Historical dataset unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "app.py unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Production operational event store unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "No app integration performed",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "dataset_sha256": "6c2bcf6b05689a8e04e7136608188963a07cd40e27033d8d5d1b227aa192db4e",
+  "app_sha256": "c2853f60f1a0d02cdd045e5bc9ac65d70d941fd637d5cfb5cd9b9abb392bf39e",
+  "production_event_store_sha256_before": "5aedb4c1b25b412e20bce9e03008afedcc09e6db34a07bb4c8ebe959979d9cbd",
+  "production_event_store_sha256_after": "5aedb4c1b25b412e20bce9e03008afedcc09e6db34a07bb4c8ebe959979d9cbd",
+  "app_modified": false,
+  "git_commit_or_push_performed": false
+}
