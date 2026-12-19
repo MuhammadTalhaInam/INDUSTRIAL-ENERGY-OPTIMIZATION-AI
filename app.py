@@ -899,6 +899,276 @@ st.sidebar.caption("Decision-support analytics · v1.1")
 
 
 # ============================================================
+
+# BLACK_YELLOW_COMMAND_CENTER_V1
+st.markdown(r"""
+<style>
+:root {
+    --cmd-black: #050505;
+    --cmd-panel: #0b0b0b;
+    --cmd-yellow: #ffd400;
+    --cmd-amber: #ffb800;
+    --cmd-white: #f5f5f5;
+    --cmd-muted: #969696;
+}
+
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background: #050505 !important;
+    color: #f5f5f5 !important;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(5,5,5,0.96) !important;
+}
+
+section[data-testid="stSidebar"] {
+    background: #080808 !important;
+    border-right: 1px solid rgba(255,212,0,.20);
+}
+
+section[data-testid="stSidebar"] * {
+    color: #eeeeee;
+}
+
+h1, h2, h3 {
+    color: #ffd400 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+
+p, label, span {
+    color: inherit;
+}
+
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg,#111111,#080808) !important;
+    border: 1px solid rgba(255,212,0,.30) !important;
+    border-radius: 15px !important;
+    padding: 19px !important;
+    box-shadow: 0 0 15px rgba(255,212,0,.045);
+    transition: all .28s ease !important;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #ffd400 !important;
+    box-shadow: 0 0 24px rgba(255,212,0,.19) !important;
+    transform: translateY(-4px);
+}
+
+div[data-testid="stMetric"] label {
+    color: #aaaaaa !important;
+}
+
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #ffd400 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-weight: 800 !important;
+    text-shadow: 0 0 12px rgba(255,212,0,.20);
+}
+
+div[data-testid="stPlotlyChart"] {
+    border: 1px solid rgba(255,212,0,.16);
+    border-radius: 15px;
+    padding: 5px;
+    background: #090909;
+}
+
+.stButton > button {
+    background: linear-gradient(110deg,#ffd400,#ffb800) !important;
+    color: #050505 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    transition: all .25s ease !important;
+}
+
+.stButton > button:hover {
+    box-shadow: 0 0 22px rgba(255,212,0,.38);
+    transform: translateY(-2px);
+}
+
+div[data-testid="stExpander"] {
+    border: 1px solid rgba(255,212,0,.20) !important;
+    border-radius: 12px !important;
+}
+
+.cmd-live-panel {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg,#101010,#080808 65%,#171300);
+    border: 1px solid rgba(255,212,0,.38);
+    border-radius: 18px;
+    padding: 22px 24px;
+    margin: 18px 0 24px 0;
+    box-shadow: 0 0 25px rgba(255,212,0,.07),
+                inset 0 0 22px rgba(255,212,0,.025);
+}
+
+.cmd-live-panel:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 45%;
+    height: 2px;
+    background: linear-gradient(90deg,transparent,#ffd400,transparent);
+    animation: cmd-scan 4s linear infinite;
+}
+
+@keyframes cmd-scan {
+    0% { left: -60%; }
+    100% { left: 120%; }
+}
+
+.cmd-eyebrow {
+    color: #ffd400;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    margin-bottom: 7px;
+}
+
+.cmd-heading {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.cmd-subtitle {
+    color: #999999;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.cmd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffd400;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    margin-top: 13px;
+}
+
+.cmd-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffd400;
+    box-shadow: 0 0 8px #ffd400,0 0 18px #ffd400;
+    animation: cmd-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes cmd-pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .35; transform: scale(.72); }
+}
+
+.cmd-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 23px;
+    flex-wrap: wrap;
+}
+
+.cmd-node {
+    min-width: 105px;
+    flex: 1;
+    text-align: center;
+    background: #101010;
+    border: 1px solid rgba(255,212,0,.30);
+    border-radius: 11px;
+    padding: 13px 7px;
+    animation: cmd-node-glow 3s ease-in-out infinite;
+}
+
+.cmd-node:nth-child(3) { animation-delay: .5s; }
+.cmd-node:nth-child(5) { animation-delay: 1s; }
+.cmd-node:nth-child(7) { animation-delay: 1.5s; }
+
+@keyframes cmd-node-glow {
+    0%,100% { box-shadow: 0 0 4px rgba(255,212,0,.05); }
+    50% { box-shadow: 0 0 17px rgba(255,212,0,.22); }
+}
+
+.cmd-node-icon {
+    color: #ffd400;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.cmd-node-title {
+    color: #f5f5f5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.cmd-node-sub {
+    color: #929292;
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+.cmd-flow-arrow {
+    color: #ffd400;
+    font-size: 21px;
+    animation: cmd-arrow 1.1s ease-in-out infinite;
+}
+
+@keyframes cmd-arrow {
+    0%,100% { opacity: .35; transform: translateX(-2px); }
+    50% { opacity: 1; transform: translateX(3px); }
+}
+
+.cmd-wave {
+    width: 100%;
+    height: 48px;
+    margin-top: 18px;
+}
+
+.cmd-wave path {
+    fill: none;
+    stroke: #ffd400;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 12 8;
+    animation: cmd-wave-run 2.5s linear infinite;
+    filter: drop-shadow(0 0 5px rgba(255,212,0,.75));
+}
+
+@keyframes cmd-wave-run {
+    to { stroke-dashoffset: -80; }
+}
+
+.cmd-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid rgba(255,212,0,.15);
+    padding-top: 12px;
+    margin-top: 10px;
+    color: #999999;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+@media(max-width:700px) {
+    .cmd-flow { gap: 5px; }
+    .cmd-node { min-width: 75px; }
+    .cmd-flow-arrow { font-size: 13px; }
+    .cmd-heading { font-size: 17px; }
+}
+</style>
+""", unsafe_allow_html=True)
+
+
 # APPLICATION HERO
 # ============================================================
 
@@ -922,6 +1192,64 @@ st.markdown("""
 # ============================================================
 
 if page == "Executive Overview":
+
+    # BLACK_YELLOW_EXECUTIVE_FLOW_V1
+    st.markdown("""
+    <div class="cmd-live-panel">
+      <div class="cmd-eyebrow">PLANT INTELLIGENCE / ENERGY NETWORK</div>
+      <div class="cmd-heading">Industrial Energy Flow</div>
+      <div class="cmd-subtitle">
+        Animated visualization · Historical telemetry replay concept
+      </div>
+      <div class="cmd-status">
+        <span class="cmd-pulse"></span>
+        SIMULATED SYSTEM ACTIVITY
+      </div>
+
+      <div class="cmd-flow">
+        <div class="cmd-node">
+          <div class="cmd-node-icon">⚡</div>
+          <div class="cmd-node-title">ENERGY INPUT</div>
+          <div class="cmd-node-sub">Grid supply</div>
+        </div>
+        <div class="cmd-flow-arrow">›</div>
+        <div class="cmd-node">
+          <div class="cmd-node-icon">▤</div>
+          <div class="cmd-node-title">DISTRIBUTION</div>
+          <div class="cmd-node-sub">Power network</div>
+        </div>
+        <div class="cmd-flow-arrow">›</div>
+        <div class="cmd-node">
+          <div class="cmd-node-icon">⚙</div>
+          <div class="cmd-node-title">PRODUCTION</div>
+          <div class="cmd-node-sub">Industrial loads</div>
+        </div>
+        <div class="cmd-flow-arrow">›</div>
+        <div class="cmd-node">
+          <div class="cmd-node-icon">◉</div>
+          <div class="cmd-node-title">INTELLIGENCE</div>
+          <div class="cmd-node-sub">AI monitoring</div>
+        </div>
+      </div>
+
+      <svg class="cmd-wave" viewBox="0 0 900 48"
+           preserveAspectRatio="none">
+        <path d="M0 25 L90 25 L110 8 L130 40 L150 25
+                 L250 25 L270 12 L290 35 L310 25
+                 L410 25 L430 5 L450 43 L470 25
+                 L570 25 L590 12 L610 35 L630 25
+                 L730 25 L750 7 L770 40 L790 25 L900 25"/>
+      </svg>
+
+      <div class="cmd-footer">
+        <span>ENERGY NETWORK VISUALIZATION</span>
+        <span>HISTORICAL DATA / ANIMATED DISPLAY</span>
+        <span>AI DECISION SUPPORT</span>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
 
     section(
         "Executive Command Centre",
