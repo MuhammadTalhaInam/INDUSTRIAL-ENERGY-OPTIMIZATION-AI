@@ -2,6 +2,7 @@
 import sys
 import json
 import hashlib
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -3204,9 +3205,40 @@ elif page == "Operations Command Center":
             )
 
         with st.expander("Screening configuration and limitations"):
-            st.json(screening["screening_configuration"])
+            configuration = screening.get(
+                "screening_configuration", {}
+            ) or {}
 
-            for limitation in screening["limitations"]:
+            if isinstance(configuration, dict) and configuration:
+                configuration_rows = []
+
+                for config_key, config_value in configuration.items():
+                    readable_key = str(config_key).replace(
+                        "_", " "
+                    ).title()
+
+                    if isinstance(config_value, (int, float)):
+                        readable_value = f"{config_value:g}"
+                        if "percent" in str(config_key).lower():
+                            readable_value += "%"
+                    else:
+                        readable_value = str(config_value)
+
+                    configuration_rows.append({
+                        "Configuration": readable_key,
+                        "Value": readable_value
+                    })
+
+                st.dataframe(
+                    pd.DataFrame(configuration_rows),
+                    width="stretch",
+                    hide_index=True
+                )
+            else:
+                st.caption("No screening configuration is available.")
+
+            st.markdown("**Screening limitations**")
+            for limitation in screening.get("limitations", []):
                 st.write("•", limitation)
 
     else:
